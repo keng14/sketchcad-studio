@@ -3851,7 +3851,8 @@
             if (dp <= tolPos * 0.5 || dp > dblMax) continue;
             const [a0, a1] = span(A), [b0, b1] = span(B);
             const ov = Math.min(a1, b1) - Math.max(a0, b0);
-            if (ov < 0.6 * Math.min(a1 - a0, b1 - b0)) continue;
+            // both faces of a wall run together; a short parallel stroke near a wall is furniture or a window sill
+            if (ov < 0.6 * Math.min(a1 - a0, b1 - b0) || ov < 0.5 * Math.max(a1 - a0, b1 - b0)) continue;
             lines[i] = { o: A.o, pos: (A.pos + B.pos) / 2, ints: unionIntervals([...A.ints, ...B.ints], tiny), dbl: dp };
             lines.splice(j, 1); changed = true; break outer;
           }
@@ -3974,6 +3975,58 @@
           return !((d0 === 1 || d1 === 1) && len < tolJ * 1.2);
         });
 
+        // 4b. Dimension lines: hand-drawn dims carry a short diagonal tick at each point where the dimension
+        //     line meets an extension line. Any piece ending at a tick is a dimension or extension line, not a wall.
+        const inkAt = (x, y) => { const xi = Math.round(x), yi = Math.round(y); return xi >= 0 && yi >= 0 && xi < w && yi < h && dark[yi * w + xi]; };
+        const kMax = Math.max(14, Math.round(0.025 * maxDim)), minRun = Math.max(4, Math.round(0.004 * maxDim));
+        // length of the ink stroke leaving (cx,cy) at angle a (deg) off the line axis u, towards side (su,sn)
+        const rayRun = (cx, cy, u, su, sn, a) => {
+          const ca = Math.cos(a * Math.PI / 180), sa = Math.sin(a * Math.PI / 180);
+          const dx = su * ca * u.x + sn * sa * -u.y, dy = su * ca * u.y + sn * sa * u.x;
+          const k0 = Math.ceil((r + 2) / Math.min(sa, ca) + 1);
+          if (k0 >= kMax - 3) return 0;
+          let run = 0, miss = 0;
+          for (let k = k0; k <= kMax && miss < 2; k++) {
+            if (inkAt(cx + dx * k, cy + dy * k) || inkAt(cx + dx * k + 0.7, cy + dy * k + 0.7)) { run = k - k0 + 1; miss = 0; } else miss++;
+          }
+          return run;
+        };
+        // tick = one straight diagonal stroke through the point (arrowheads are too small to see at this resolution)
+        const marked = (cx, cy, u) => {
+          const Q = [[1, 1], [-1, -1], [1, -1], [-1, 1]];
+          const best = (angs) => Q.map(([su, sn]) => Math.max(...angs.map(a => rayRun(cx, cy, u, su, sn, a))));
+          const on = (v) => v >= minRun, off = (v) => v <= 1;
+          const dg = best([38, 45, 52]);
+          return (on(dg[0]) && on(dg[1]) && off(dg[2]) && off(dg[3])) || (on(dg[2]) && on(dg[3]) && off(dg[0]) && off(dg[1]));
+        };
+        const tickCache = new Map();
+        const isTick = (p, o) => {
+          if (o !== 'h' && o !== 'v') return false;
+          const k = key(p) + o;
+          if (!tickCache.has(k)) {
+            const u = o === 'h' ? { x: 1, y: 0 } : { x: 0, y: 1 };
+            let hit = false;
+            for (let oy = -3; oy <= 3 && !hit; oy++) for (let ox = -3; ox <= 3 && !hit; ox++) hit = marked(p.x + ox, p.y + oy, u);
+            tickCache.set(k, hit);
+          }
+          return tickCache.get(k);
+        };
+        const dimPieces = new Set(pieces.filter(pc => isTick(pc.p0, pc.line.o) || isTick(pc.p1, pc.line.o)));
+        // extension lines: pieces left hanging from a removed dimension point
+        const dimNodes = new Set([...dimPieces].flatMap(pc => [key(pc.p0), key(pc.p1)]));
+        for (let more = dimPieces.size > 0; more;) {
+          more = false;
+          const dg = new Map();
+          pieces.filter(pc => !dimPieces.has(pc)).forEach(pc => [pc.p0, pc.p1].forEach(p => dg.set(key(p), (dg.get(key(p)) || 0) + 1)));
+          for (const pc of pieces) {
+            if (dimPieces.has(pc)) continue;
+            if ([pc.p0, pc.p1].some(p => dimNodes.has(key(p)) && dg.get(key(p)) === 1)) {
+              dimPieces.add(pc); dimNodes.add(key(pc.p0)); dimNodes.add(key(pc.p1)); more = true;
+            }
+          }
+        }
+        pieces = pieces.filter(pc => !dimPieces.has(pc));
+
         // 5. Openings = gaps between ink intervals on a line
         const openings = [];
         const isDark = (x, y, rad) => {
@@ -4043,6 +4096,8 @@
           // a swing arc of a detected door is not a wall
           if (sk.filter(p => swings.some(sg => Math.hypot(p.x - sg.hx, p.y - sg.hy) <= sg.R)).length > 0.5 * sk.length) continue;
           const pts = poly.map(p => snapToGraph(p, pieces, tolJ * 1.6, key));
+          // a wall joins the plan at both ends; an arc with a free end is a door swing or a sketch mark
+          if (pts[0] === poly[0] || pts[pts.length - 1] === poly[poly.length - 1]) continue;
           for (let k = 0; k + 1 < pts.length; k++) {
             const a = pts[k], b = pts[k + 1], len = Math.hypot(b.x - a.x, b.y - a.y);
             if (len > 1) pieces.push({ line: { o: 'd' }, t0: 0, t1: len, p0: a, p1: b });
@@ -4055,6 +4110,22 @@
         pieces.forEach(pc => [pc.p0, pc.p1].forEach(p => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }));
         const planDim = Math.max(maxX - minX, maxY - minY, 1);
         pieces = pieces.filter(pc => !(deg.get(key(pc.p0)) === 1 && deg.get(key(pc.p1)) === 1 && (pc.t1 - pc.t0) < 0.3 * planDim));
+
+        // 8. Keep the building: drop loose parts that are a single straight line (dimension lines without ticks,
+        //    borders, underlines) or much smaller than the main plan (furniture drawn apart from the walls)
+        const parent = new Map(), find = (k) => { while (parent.get(k) !== k) { parent.set(k, parent.get(parent.get(k))); k = parent.get(k); } return k; };
+        pieces.forEach(pc => [key(pc.p0), key(pc.p1)].forEach(k => { if (!parent.has(k)) parent.set(k, k); }));
+        pieces.forEach(pc => { const a = find(key(pc.p0)), b = find(key(pc.p1)); if (a !== b) parent.set(a, b); });
+        const comps = new Map();
+        for (const pc of pieces) {
+          const c = find(key(pc.p0));
+          if (!comps.has(c)) comps.set(c, { len: 0, dirs: new Set() });
+          const cm = comps.get(c);
+          cm.len += Math.hypot(pc.p1.x - pc.p0.x, pc.p1.y - pc.p0.y);
+          cm.dirs.add(pc.line.o === 'd' ? 'd' : pc.line.o + Math.round(pc.line.pos));
+        }
+        const mainLen = Math.max(0, ...[...comps.values()].map(c => c.len));
+        pieces = pieces.filter(pc => { const cm = comps.get(find(key(pc.p0))); return cm.dirs.size > 1 && cm.len >= 0.2 * mainLen; });
 
         return { pieces, openings, lines: [...H, ...V], deskewDeg, canvas: work, w, h, sw, wallPen };
       }
