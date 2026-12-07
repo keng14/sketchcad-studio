@@ -21,5 +21,5 @@ Turn a hand-drawn floor-plan sketch into a CAD drawing (DXF) and a to-scale PDF.
 - The Cloud button and Claude text reading work only in the Claude artifact version. Here, save to a file, and optionally add a Gemini API key for text reading.
 - ต้องต่ออินเทอร์เน็ตเพื่อโหลด Tailwind, three.js และ jsPDF จาก CDN
 
-## เปิด GitHub Pages
-Settings → Pages → Source: **GitHub Actions**. (Pages on a private repo needs a paid GitHub plan; otherwise make the repo public.)
+## เว็บ / Live site
+https://keng14.github.io/sketchcad-studio/ (GitHub Pages, deploy from the main branch: every push updates the site)
