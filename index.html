@@ -205,6 +205,16 @@
 
       <div class="w-8 h-px bg-slate-800 my-1"></div>
 
+      <button data-tool="erase" class="tool-btn group relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center transition" title="ลบเส้น (E)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3l5 5-11 11H5l-2-2 13-14zM9 21h12M7 13l5 5"/></svg>
+        <span class="sr-only">Erase</span>
+      </button>
+
+      <button data-tool="join" class="tool-btn group relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center transition" title="ต่อผนัง (J)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20V8h8M12 8h8M16 4v8M12 8l4 0"/><circle cx="12" cy="8" r="1.5"/></svg>
+        <span class="sr-only">Join walls</span>
+      </button>
+
       <button data-tool="calibrate" class="tool-btn group relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center transition" title="ตั้งสเกลระยะจริง (C)">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6m0 0l6-6m-6 6l2 2m-2-2l-2-2m9-1l2 2M5 15l2 2m11-5l3-3-6-6-3 3m-4 4l-3 3 6 6 3-3"/>
@@ -365,11 +375,11 @@
         </div>
 
         <details class="pt-1 text-xs">
-          <summary class="cursor-pointer text-[11px] text-slate-400 hover:text-slate-200">AI อ่านชื่อห้องและตัวเลขระยะ (ไม่บังคับ)</summary>
+          <summary class="cursor-pointer text-[11px] text-slate-400 hover:text-slate-200">AI อ่านภาพ: แยกผนัง ตัวเลขระยะ และเฟอร์นิเจอร์ (ไม่บังคับ)</summary>
           <div class="space-y-2 pt-2">
-            <p id="aiStatus" class="text-[11px] text-slate-400 leading-relaxed">ใส่ Gemini API key เพื่อให้ AI อ่านลายมือชื่อห้องและตัวเลขระยะ แล้วตั้งสเกลให้อัตโนมัติ ถ้าไม่ใส่ ระบบจะถามความยาวผนัง 1 ด้านแทน (key เก็บไว้ในเบราว์เซอร์นี้เท่านั้น)</p>
-            <input id="aiKeyInput" type="password" autocomplete="off" placeholder="Gemini API key" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500" />
-            <input id="aiModelInput" type="text" placeholder="gemini-flash-latest" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-500" />
+            <p id="aiStatus" class="text-[11px] text-slate-400 leading-relaxed">ใส่ Claude API key (sk-ant-...) เพื่อให้ AI ดูภาพแล้วแยกว่าเส้นไหนเป็นผนัง เส้นไหนเป็นเส้นบอกระยะหรือเฟอร์นิเจอร์ และอ่านตัวเลขระยะเพื่อตั้งสเกล มีค่าใช้จ่ายเล็กน้อยต่อครั้งตามบัญชี Anthropic ของคุณ ใส่ Gemini key ได้เช่นกันแต่จะอ่านเฉพาะตัวหนังสือ key เก็บไว้ในเบราว์เซอร์นี้เท่านั้น</p>
+            <input id="aiKeyInput" type="password" autocomplete="off" placeholder="Claude หรือ Gemini API key" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500" />
+            <input id="aiModelInput" type="text" placeholder="ชื่อโมเดล (เว้นว่าง = ค่าเริ่มต้น)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-500" />
           </div>
         </details>
       </div>
@@ -431,6 +441,7 @@
           <p>• กด <span class="text-slate-200 font-mono">Delete</span> เพื่อลบวัตถุที่เลือก</p>
           <p>• <span class="text-slate-200 font-mono">Ctrl+S</span> บันทึกโปรเจกต์เป็นไฟล์ (งานล่าสุดถูกเก็บในเบราว์เซอร์อัตโนมัติด้วย)</p>
           <p>• Auto-Trace อ่านได้ดีที่สุดเมื่อผนังเป็นเส้นตรงแนวนอน/แนวตั้ง เส้นผนังเข้ม หน้าต่างวาดด้วยเส้นบางคู่ ประตูเว้นช่องพร้อมเส้นโค้ง</p>
+          <p>• หลัง Trace: ปุ่มยางลบ (E) คลิกลบเส้นผิดทีละเส้น ปุ่มต่อผนัง (J) คลิกปลายที่ขาดแล้วคลิกผนังที่จะชน</p>
           <p>• วางภาพ Print Screen ได้ด้วย Ctrl+V หรืออัปโหลดไฟล์ PDF ได้เลย (ภาพ CAD พื้นดำก็ได้ แนะนำปิดเลเยอร์เฟอร์นิเจอร์และเส้นบอกระยะก่อนจับภาพ)</p>
         </div>
       </div>
@@ -718,7 +729,7 @@
     // =========================================================================
     // 2b. LANGUAGE (Thai source text, English by dictionary). Numbers are kept: keys use # for them.
     // =========================================================================
-    const I18N_EN = {"กำลังเปิด PDF...": "Opening PDF...", "เปิด PDF ไม่สำเร็จ": "Could not open the PDF", "ใช้หน้าแรกของ PDF (มีทั้งหมด # หน้า)": "Using page 1 of the PDF (# pages)", "วางภาพจากคลิปบอร์ดแล้ว": "Image pasted from the clipboard", "• วางภาพ Print Screen ได้ด้วย Ctrl+V หรืออัปโหลดไฟล์ PDF ได้เลย (ภาพ CAD พื้นดำก็ได้ แนะนำปิดเลเยอร์เฟอร์นิเจอร์และเส้นบอกระยะก่อนจับภาพ)": "• Paste a screenshot with Ctrl+V or upload a PDF (dark CAD screens work too; hide furniture and dimension layers before capturing)","คลาวด์": "Cloud", "ยังไม่มีผนังให้ส่งออก": "No walls to export yet", "บันทึก/เปิดโปรเจกต์บนคลาวด์": "Save/open projects in the cloud", "โปรเจกต์บนคลาวด์": "Cloud projects", "ชื่อโปรเจกต์": "Project name", "บันทึกขึ้นคลาวด์": "Save to cloud", "เปิด": "Open", "ลบ": "Delete", "ยังไม่มีโปรเจกต์บนคลาวด์": "No cloud projects yet", "กำลังโหลด...": "Loading...", "ทุกคนที่คุณแชร์หน้านี้ให้ (ปุ่ม Share ของ Claude) จะเห็นและเปิดโปรเจกต์เหล่านี้ได้ ลิงก์ของหน้าจะพาไปที่โปรเจกต์ที่เปิดอยู่": "Everyone you share this page with (Claude's Share button) can see and open these projects. The page link opens the current project", "คลาวด์ใช้ได้เมื่อเปิดผ่านลิงก์ Claude artifact เท่านั้น ในเวอร์ชันนี้ใช้ปุ่ม \"บันทึก\" เป็นไฟล์แทน": "Cloud works only when opened from the Claude artifact link. Here, use \"Save\" to a file instead", "บันทึกขึ้นคลาวด์แล้ว": "Saved to the cloud", "บันทึกขึ้นคลาวด์ไม่สำเร็จ": "Cloud save failed", "เปิดจากคลาวด์ไม่สำเร็จ": "Could not open from the cloud", "ลบโปรเจกต์นี้แล้ว": "Project deleted", "กดอีกครั้งเพื่อยืนยันการลบ": "Press again to confirm delete", "ส่งออก PDF ตามสเกล": "Export PDF to scale", "ขนาดกระดาษ": "Paper size", "สเกล": "Scale", "พอดีหน้า (อัตโนมัติ)": "Fit page (auto)", "ชื่องาน / หัวกระดาษ": "Title", "สร้าง PDF": "Create PDF", "พิมพ์ที่ขนาดจริง 100% (ไม่ย่อ/ขยายให้พอดีหน้า) เพื่อให้วัดระยะด้วยไม้บรรทัดได้ตรงสเกล": "Print at actual size 100% (no fit-to-page) so a ruler measures true to scale", "แปลนใหญ่เกินกระดาษที่สเกลนี้ ลองกระดาษ A3 หรือสเกลเล็กลง": "Plan is too big for this paper at this scale. Try A3 or a smaller scale", "กำลังสร้าง PDF...": "Creating PDF...", "สร้าง PDF ไม่สำเร็จ": "Could not create PDF", "ดาวน์โหลด PDF แล้ว": "PDF downloaded", "โหลดระบบ PDF ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ต)": "Could not load the PDF engine (needs internet)","ย้อนกลับ (Ctrl+Z)": "Undo (Ctrl+Z)", "ทำซ้ำ (Ctrl+Y)": "Redo (Ctrl+Y)", "อัปโหลดสเกต": "Upload sketch", "บันทึกโปรเจกต์เป็นไฟล์ (Ctrl+S)": "Save project to file (Ctrl+S)", "บันทึก": "Save", "เปิดไฟล์โปรเจกต์ (.sketchcad.json)": "Open project file (.sketchcad.json)", "เปิด": "Open", "ตรวจจับผนัง ประตู หน้าต่าง จากภาพสเกตอัตโนมัติ": "Detect walls, doors and windows from the sketch automatically", "ดูโครงสร้าง JSON กลาง": "View the plan JSON", "เปิด/ปิดแถบคุณสมบัติ": "Show/hide properties panel", "เลือก / ลากแก้ไข (V)": "Select / drag to edit (V)", "วาดผนัง (W)": "Draw wall (W)", "วางประตู (D)": "Place door (D)", "วางหน้าต่าง (N)": "Place window (N)", "วางป้ายชื่อห้อง (T)": "Place room label (T)", "ตั้งสเกลระยะจริง (C)": "Set real scale (C)", "เลื่อนมุมมอง (Space / H)": "Pan view (Space / H)", "ล็อกมุมตั้งฉาก #° (Ortho Snap)": "Lock to #° angles (Ortho Snap)", "ดูดเข้ากริดและจุดมุม (Snap)": "Snap to grid and corners (Snap)", "โหมดเลือก: คลิกจุดมุมผนังเพื่อลาก หรือคลิกผนัง/ประตูเพื่อแก้ไข": "Select: drag a wall corner, or click a wall/door to edit", "กำลังวิเคราะห์ภาพสเกตด้วย AI...": "Analysing the sketch...", "ตรวจจับแนวผนัง จุดเชื่อมต่อ ประตู และหน้าต่าง": "Detecting walls, joints, doors and windows", "พื้นที่รวม:": "Total area:", "ตร.ม.": "sq.m.", "# ตร.ม.": "# sq.m.", "ซูมออก": "Zoom out", "ซูมเข้า": "Zoom in", "จัดกึ่งกลางแปลน": "Fit plan to view", "คุณสมบัติ (Inspector)": "Properties (Inspector)", "คลิกเลือก": "Click a", "ผนัง": "wall", "ประตู": "door", "หน้าต่าง": "window", "หรือ": "or", "พื้นที่ห้อง": "room area", "บนแปลนเพื่อแก้ไขระยะ ความหนา หรือชื่อห้อง": "on the plan to edit lengths, thickness or room names", "พื้นที่ห้องอัตโนมัติ (Polygon)": "Detected rooms (Polygon)", "# ห้อง": "# rooms", "ภาพสเกตต้นฉบับ (Underlay)": "Sketch underlay", "ความโปร่งใส (Opacity)": "Opacity", "สเกลภาพสเกต": "Sketch scale", "โหลดแปลนตัวอย่าง": "Load sample plan", "ล้างกระดานใหม่": "Clear board", "ปรับมุม/ดัดภาพสเกตให้ตรง": "Straighten sketch photo", "AI อ่านชื่อห้องและตัวเลขระยะ (ไม่บังคับ)": "AI reads room names and dimensions (optional)", "ใส่ Gemini API key เพื่อให้ AI อ่านลายมือชื่อห้องและตัวเลขระยะ แล้วตั้งสเกลให้อัตโนมัติ ถ้าไม่ใส่ ระบบจะถามความยาวผนัง # ด้านแทน (key เก็บไว้ในเบราว์เซอร์นี้เท่านั้น)": "Add a Gemini API key so AI reads handwritten room names and dimensions and sets the scale. Without it, you will be asked for the length of # wall instead (the key stays in this browser only)", "ในหน้านี้ Claude จะอ่านชื่อห้องและตัวเลขระยะจากภาพให้อัตโนมัติตอนกด Auto-Trace ไม่ต้องใส่ key (ช่อง Gemini key ด้านล่างใช้เมื่อเปิดไฟล์ HTML นอก Claude)": "On this page Claude reads room names and dimensions from the photo during Auto-Trace, no key needed (the Gemini key field is for the HTML file opened outside Claude)", "เลเยอร์ CAD (DXF Layers)": "CAD layers (DXF)", "ตั้งค่า CAD & การวาด": "CAD & drawing settings", "ความหนาผนัง (mm)": "Wall thickness (mm)", "# mm (ก่ออิฐ)": "# mm (masonry)", "# mm (ภายนอก)": "# mm (exterior)", "# mm (ผนังคู่)": "# mm (double wall)", "# mm (ผนังภายใน)": "# mm (interior wall)", "# mm (ผนังภายนอก)": "# mm (exterior wall)", "# mm (ผนังก่ออิฐคู่)": "# mm (double masonry)", "หน่วยแสดงผล": "Display unit", "เมตร (m)": "Metres (m)", "มิลลิเมตร (mm)": "Millimetres (mm)", "รูปแบบหัวเส้นบอกขนาด (CAD Dim Style)": "Dimension terminator (CAD Dim Style)", "Architectural Tick (ขีดเฉียง #°)": "Architectural Tick (#° slash)", "CAD Closed Arrow (หัวลูกศร)": "CAD Closed Arrow", "ตัดต่อมุมผนัง (Miter Joint)": "Mitre wall corners (Miter Joint)", "เส้นบอกขนาดรวมรอบนอก (Overall)": "Overall outside dimensions", "คีย์ลัดและทิปส์:": "Shortcuts and tips:", "เลือก /": "select /", "วาดผนัง /": "wall /", "ประตู /": "door /", "• ลากจุดวงกลมสีฟ้าที่มุมผนังเพื่อขยับผนังทุกด้านที่เชื่อมกันพร้อมกัน": "• Drag the blue corner dots to move every connected wall together", "• กด": "• Press", "หรือคลิกขวาเพื่อหยุดวาดผนังต่อเนื่อง": "or right-click to stop drawing walls", "เพื่อลบวัตถุที่เลือก": "to delete the selection", "บันทึกโปรเจกต์เป็นไฟล์ (งานล่าสุดถูกเก็บในเบราว์เซอร์อัตโนมัติด้วย)": "saves the project to a file (your latest work is also kept in this browser)", "• Auto-Trace อ่านได้ดีที่สุดเมื่อผนังเป็นเส้นตรงแนวนอน/แนวตั้ง เส้นผนังเข้ม หน้าต่างวาดด้วยเส้นบางคู่ ประตูเว้นช่องพร้อมเส้นโค้ง": "• Auto-Trace works best with straight horizontal/vertical bold walls, windows as thin double lines, doors as gaps with a swing arc", "ตั้งสเกลระยะจริง (Calibrate Scale)": "Set real scale (Calibrate)", "ผนังที่คุณเลือกมีความยาวปัจจุบัน": "The selected wall is currently", "มม. กรุณากรอกความยาวจริงที่ต้องการ ระบบจะปรับสเกลทั้งแปลนให้ตรงตามสัดส่วนจริงอัตโนมัติ": "mm long. Enter its real length and the whole plan is rescaled to match.", "ความยาวจริงที่ต้องการ (เมตร)": "Real length (metres)", "ยกเลิก": "Cancel", "ปรับสเกลทั้งแปลน": "Rescale plan", "ปรับภาพสเกตให้ตรง": "Straighten the sketch", "ลากจุดมุมทั้ง # ให้ตรงกับขอบกระดาษ ระบบจะดัดภาพที่ถ่ายเอียงให้ตรงและตัดพื้นหลังออก": "Drag the # corners onto the paper edges; the photo is straightened and the background cropped", "ลากจุดมุมทั้ง # ให้ตรงกับขอบกระดาษ หรือกด \"ใช้ทั้งภาพ\" ถ้าเป็นภาพสแกนที่ตรงอยู่แล้ว": "Drag the # corners onto the paper edges, or press \"Use whole image\" for a straight scan", "พบขอบกระดาษแล้ว ตรวจดูจุดมุมทั้ง # (ลากปรับได้) แล้วกดยืนยัน": "Paper found. Check the # corners (drag to adjust), then confirm", "หมุน #°": "Rotate #°", "หาขอบกระดาษอัตโนมัติ": "Find paper edges", "ใช้ทั้งภาพ": "Use whole image", "ยืนยัน (วาดเอง)": "Confirm (draw myself)", "ยืนยัน + Auto-Trace": "Confirm + Auto-Trace", "โครงสร้างข้อมูลกลาง (Floor Plan JSON)": "Plan data (Floor Plan JSON)", "คัดลอกโค้ด": "Copy", "ดาวน์โหลดไฟล์ .DXF ทันที": "Download .DXF", "ผนัง (Walls)": "Walls", "ประตู (Doors)": "Doors", "หน้าต่าง (Windows)": "Windows", "เส้นบอกขนาด (CAD Dim)": "Dimensions (CAD Dim)", "ขอบเขตห้อง (Polygons)": "Room outlines (Polygons)", "ชื่อห้องและพื้นที่ (Text)": "Room names and areas (Text)", "โหมดเลือก: คลิกจุดมุมผนังเพื่อลาก หรือคลิกผนัง/ประตู/หน้าต่างเพื่อแก้ไข": "Select: drag a wall corner, or click a wall/door/window to edit", "รอบรูป # ม.": "perimeter # m", "พื้นที่ใช้สอยรวมทั้งหมด": "Total floor area", "โหมดวาดผนัง: คลิกวางจุดเริ่มต้นและจุดปลายต่อเนื่อง (กด Esc หรือคลิกขวาเพื่อหยุด)": "Wall: click a start point, then each next point (Esc or right-click to stop)", "โหมดวางประตู: เลื่อนเมาส์ไปบนแนวผนังแล้วคลิกเพื่อเจาะช่องประตู # มม.": "Door: hover over a wall and click to place a # mm door", "โหมดวางหน้าต่าง: เลื่อนเมาส์ไปบนแนวผนังแล้วคลิกเพื่อเจาะช่องหน้าต่าง # มม.": "Window: hover over a wall and click to place a # mm window", "โหมดป้ายชื่อห้อง: คลิกตรงพื้นที่ว่างภายในห้องเพื่อวางป้ายชื่อ": "Room label: click inside a room to place a label", "โหมดตั้งสเกล: คลิกเลือกผนัง # ด้าน แล้วกรอกระยะจริงเพื่อปรับสเกลทั้งแปลน": "Scale: click # wall and enter its real length to rescale the plan", "โหมดเลื่อนมุมมอง: คลิกค้างแล้วลากเพื่อเลื่อนหน้ากระดานแปลน": "Pan: press and drag to move the board", "ความยาวผนัง (mm)": "Wall length (mm)", "ปรับ": "Apply", "ปรับระยะปลายผนัง (# ม.)": "Moves the wall end (# m)", "ลบผนังนี้ (Delete)": "Delete this wall", "ความกว้างช่องเปิด (mm)": "Opening width (mm)", "สลับซ้าย/ขวา": "Flip hinge", "กลับเข้า/ออก": "Flip in/out", "ลากประตู/หน้าต่างบนหน้ากระดานเพื่อเลื่อนตำแหน่งตามแนวผนังได้ทันที": "Drag a door/window on the board to slide it along its wall", "ลบประตูนี้": "Delete this door", "ลบหน้าต่างนี้": "Delete this window", "จุดเชื่อมต่อมุมผนัง: ขยับจุดนี้ ผนังทุกด้านที่เชื่อมอยู่จะยืดหดตามทันที": "Wall corner: move it and every connected wall follows", "ลบจุดมุมและผนังที่เชื่อม": "Delete corner and its walls", "ชื่อห้อง / ข้อความ CAD": "Room name / CAD text", "ลบป้ายชื่อห้องนี้": "Delete this label", "ชื่อห้อง (Auto-Synced กับ DXF)": "Room name (synced to DXF)", "พื้นที่สุทธิ (Polygon)": "Net area (Polygon)", "ความยาวรอบห้อง": "Perimeter", "# ม.": "# m", "คำนวณอัตโนมัติด้วย Shoelace Formula จากจุดมุม # จุด (ลากมุมผนังเพื่อดูพื้นที่เปลี่ยนแบบ Real-time)": "Computed with the shoelace formula from # corners (drag a corner to see it update live)", "โครงสร้างข้อมูลกลาง (Intermediate Floor Plan JSON)": "Plan data (Intermediate Floor Plan JSON)", "Graph-based Model พร้อมข้อมูลพื้นที่ห้อง Polygon ที่คำนวณอัตโนมัติ": "Graph-based model with computed room polygons", "พรีวิวไฟล์ AutoCAD DXF (AC# / R# + Miter Joints + CAD Dim)": "AutoCAD DXF preview (AC# / R# + Miter Joints + CAD Dim)", "แยกเลเยอร์ A-WALL (Miter), A-DOOR, A-WIND, A-AREA, A-TEXT และ Native AutoCAD DIMENSION (*D Blocks)": "Layers A-WALL (Miter), A-DOOR, A-WIND, A-AREA, A-TEXT and native AutoCAD DIMENSION (*D blocks)", "แยกเลเยอร์ A-WALL (Miter), A-DOOR, A-WIND, A-AREA, A-TEXT และ CAD Dimensions (Exploded Lines + Text)": "Layers A-WALL (Miter), A-DOOR, A-WIND, A-AREA, A-TEXT and CAD dimensions (exploded lines + text)", "Entities: # ชิ้น • ขนาดไฟล์ # KB": "Entities: # • file size # KB", "Ortho Lock #°: ปิด": "Ortho Lock #°: off", "Ortho Lock #°: เปิด": "Ortho Lock #°: on", "Grid Snap (#cm): ปิด": "Grid Snap (#cm): off", "Grid Snap (#cm): เปิด": "Grid Snap (#cm): on", "ระบบตัดต่อมุมผนัง Miter Joint: เปิด": "Miter joints: on", "ระบบตัดต่อมุมผนัง Miter Joint: ปิด": "Miter joints: off", "กำลังตรวจจับแปลนจากภาพสเกต...": "Detecting the plan in your sketch...", "#/# ปรับความคมชัด แก้ภาพเอียง และหาแนวเส้นผนัง": "#/# Cleaning the image, fixing tilt, finding wall lines", "#/# ต่อมุมผนัง หาช่องประตูและหน้าต่าง": "#/# Joining corners, finding doors and windows", "#/# AI กำลังอ่านชื่อห้องและตัวเลขระยะ": "#/# AI is reading room names and dimensions", "ตรวจพบ # ผนัง, # ประตู, # หน้าต่าง, # ห้อง": "Found # walls, # doors, # windows, # rooms", "ตรวจพบ # ผนัง, # ประตู, # หน้าต่าง, # ห้อง (แก้ภาพเอียง #°)": "Found # walls, # doors, # windows, # rooms (tilt fixed #°)", "ขั้นสุดท้าย: ผนังที่ไฮไลต์อยู่คือผนังที่ยาวที่สุด กรอกความยาวจริงตามที่เขียนในสเกต แล้วระบบจะปรับสเกลทั้งแปลน (ข้ามได้ แล้วใช้เครื่องมือตั้งสเกลภายหลัง)": "Last step: the highlighted wall is the longest one. Enter its real length from your sketch and the plan is rescaled (you can skip and use the scale tool later)", "วาดผนังปิดล้อมให้ครบรอบ เพื่อคำนวณพื้นที่ห้องอัตโนมัติ": "Close a loop of walls to compute room areas", "ล้างเส้นแปลนทั้งหมดแล้ว (เริ่มวาดใหม่ด้วยเครื่องมือผนัง)": "Plan cleared (start again with the wall tool)", "AI อ่านตัวหนังสือไม่สำเร็จ": "AI could not read the text", "AI ไม่ตอบ (ลองใหม่ภายหลัง)": "AI did not answer (try again later)", "AI ไม่ส่งผลลัพธ์": "AI returned nothing", "Auto-Trace ไม่สำเร็จ": "Auto-Trace failed", "วาดผนังทับภาพสเกตได้เลย": "you can draw walls over the sketch", "(ตรวจสอบ API key / ชื่อโมเดล)": "(check the API key / model name)", "กรุณากรอกความยาวที่ถูกต้อง": "Please enter a valid length", "กรุณาคลิกวางลงบนแนวผนังที่มีอยู่": "Please click on an existing wall", "กรุณาคลิกเลือกผนัง # ด้านที่ต้องการใช้เป็นระยะอ้างอิง": "Click # wall to use as the reference length", "กรุณาอัปโหลดภาพสเกตก่อน": "Please upload a sketch first", "กู้คืนงานล่าสุดจากเบราว์เซอร์แล้ว (กด \"โหลดแปลนตัวอย่าง\" เพื่อเริ่มใหม่)": "Restored your latest work from this browser (press \"Load sample plan\" to start over)", "คัดลอกข้อมูลไปยังคลิปบอร์ดแล้ว": "Copied to clipboard", "ดาวน์โหลดไฟล์ .DXF สำเร็จ! เปิดได้ใน AutoCAD / LibreCAD / DraftSight (หน่วย มม.)": "DXF downloaded. Opens in AutoCAD / LibreCAD / DraftSight (units: mm)", "ตั้งสเกลจากตัวเลขระยะในภาพ (# จุดยืนยัน)": "Scale set from the dimensions in the photo (# confirming)", "ทำซ้ำ (Redo)": "Redo", "ย้อนกลับ (Undo)": "Undo", "บันทึก API key แล้ว (เฉพาะเบราว์เซอร์นี้)": "API key saved (this browser only)", "บันทึกไฟล์โปรเจกต์แล้ว (เปิดกลับมาแก้ต่อได้ด้วยปุ่ม \"เปิด\")": "Project saved (reopen it with \"Open\")", "ปรับความยาวผนังเป็น # มม. แล้ว": "Wall length set to # mm", "ปรับภาพแล้ว กด \"Auto-Trace\" หรือวาดผนังทับได้เลย": "Photo straightened. Press \"Auto-Trace\" or draw over it", "ปรับสเกลทั้งแปลน (#%) เรียบร้อยแล้ว": "Plan rescaled (#%)", "ยังไม่มีภาพสเกต": "No sketch yet", "ลบ API key แล้ว": "API key removed", "ลบวัตถุที่เลือกเรียบร้อย": "Selection deleted", "วางประตูเรียบร้อย (ตัดช่องผนังอัตโนมัติ)": "Door placed (wall opening cut)", "วางหน้าต่างเรียบร้อย (ตัดช่องผนังอัตโนมัติ)": "Window placed (wall opening cut)", "หาขอบกระดาษไม่เจอ กรุณาลากจุดมุมเอง": "Paper edges not found, please drag the corners", "ห้องใหม่ #": "New room #", "เปลี่ยนสไตล์เส้นบอกขนาดเป็น Architectural #° Tick": "Dimension style: Architectural #° Tick", "เปลี่ยนสไตล์เส้นบอกขนาดเป็น CAD Arrow": "Dimension style: CAD Arrow", "เปิดไฟล์ภาพนี้ไม่ได้": "Cannot open this image", "เปิดไฟล์ไม่ได้": "Cannot open the file", "เพิ่มป้ายชื่อห้องแล้ว (แก้ไขข้อความได้ที่แถบด้านขวา)": "Room label added (edit it in the right panel)", "โหลดแปลนตัวอย่างพร้อมภาพสเกตเรียบร้อย": "Sample plan and sketch loaded", "ไม่พบผนังที่ต่อกันเป็นแปลน": "no connected walls found", "ไม่พบเส้นผนังแนวตรง": "no straight wall lines found", "ไม่พบเส้นหมึกในภาพ": "no ink lines found in the image", "ไม่สามารถคัดลอกได้": "Could not copy", "ไม่ใช่ไฟล์โปรเจกต์ SketchCAD": "not a SketchCAD project file", "ไม่ได้บันทึกไฟล์ (ถูกยกเลิก)": "File not saved (cancelled)", "ใช้ปุ่มคัดลอกแทนได้": "use the Copy button instead", "... (แสดงตัวอย่าง # จากทั้งหมด # บรรทัด — กดปุ่มดาวน์โหลดเพื่อรับไฟล์ฉบับเต็ม)": "... (showing # of # lines — download for the full file)", "(แสดงตัวอย่าง # จากทั้งหมด # บรรทัด": "(showing # of # lines", "กดปุ่มดาวน์โหลดเพื่อรับไฟล์ฉบับเต็ม)": "download for the full file)", "Living / รับแขก": "Living", "Bedroom / ห้องนอน": "Bedroom", "Bath / ห้องน้ำ": "Bath", "มม.": "mm", "ม.": "m", "มุมมอง 3D (แสงเงา)": "3D view (light & shadow)", "แนะนำการใช้งาน": "Quick guide", "เปลี่ยนภาษา": "Change language", "กลับไปแปลน #D": "Back to #D plan", "มุมมอง #D (แสงเงา)": "#D view (light & shadow)", "ตำแหน่งดวงอาทิตย์": "Sun position", "เงา": "Shadows", "ความสูงผนัง": "Wall height", "ลากเพื่อหมุน • ล้อเมาส์เพื่อซูม • คลิกขวาลากเพื่อเลื่อน": "Drag to orbit • wheel to zoom • right-drag to pan", "กำลังโหลด 3D...": "Loading 3D...", "โหลดระบบ 3D ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ต)": "Could not load 3D (needs internet)", "ยังไม่มีผนังให้แสดงใน 3D": "No walls to show in 3D yet", "ข้าม": "Skip", "ย้อนกลับ": "Back", "ถัดไป": "Next", "เริ่มใช้งาน": "Start"};
+    const I18N_EN = {"AI อ่านภาพ: แยกผนัง ตัวเลขระยะ และเฟอร์นิเจอร์ (ไม่บังคับ)": "AI reads the image: walls, dimensions, furniture (optional)", "ใส่ Claude API key (sk-ant-...) เพื่อให้ AI ดูภาพแล้วแยกว่าเส้นไหนเป็นผนัง เส้นไหนเป็นเส้นบอกระยะหรือเฟอร์นิเจอร์ และอ่านตัวเลขระยะเพื่อตั้งสเกล มีค่าใช้จ่ายเล็กน้อยต่อครั้งตามบัญชี Anthropic ของคุณ ใส่ Gemini key ได้เช่นกันแต่จะอ่านเฉพาะตัวหนังสือ key เก็บไว้ในเบราว์เซอร์นี้เท่านั้น": "Enter a Claude API key (sk-ant-...) so AI looks at the image, tells walls apart from dimension lines and furniture, and reads the dimension numbers to set the scale. Each run costs a little on your Anthropic account. A Gemini key also works but only reads the text. The key stays in this browser only.", "ในหน้านี้ Claude ดูภาพให้อัตโนมัติตอนกด Auto-Trace ไม่ต้องใส่ key: แยกผนังออกจากเส้นบอกระยะและเฟอร์นิเจอร์ และอ่านตัวเลขระยะเพื่อตั้งสเกล (ช่อง key ด้านล่างใช้เมื่อเปิดแอปนอก Claude)": "On this page Claude looks at the image automatically when you press Auto-Trace, no key needed: it tells walls apart from dimension lines and furniture and reads the dimension numbers for the scale (the key box below is for using the app outside Claude)", "Claude หรือ Gemini API key": "Claude or Gemini API key", "ชื่อโมเดล (เว้นว่าง = ค่าเริ่มต้น)": "Model name (blank = default)", "AI กำลังดูภาพ แยกผนัง ประตู ตัวเลขระยะ และเฟอร์นิเจอร์": "AI is looking at the image: walls, doors, dimensions, furniture", "AI ตัดเส้นที่ไม่ใช่ผนังออก # เส้น": "AI removed # lines that are not walls", "AI อ่านภาพไม่สำเร็จ ใช้ผล Trace ปกติแทน: ": "AI could not read the image, using the normal trace: ", "AI ไม่ส่งผลลัพธ์": "AI returned nothing", "AI ปฏิเสธคำขอนี้": "AI declined this request", "ลบเส้น (E)": "Erase (E)", "ต่อผนัง (J)": "Join walls (J)", "โหมดลบ: คลิกผนัง ประตู หน้าต่าง หรือป้ายชื่อที่ผิด เพื่อลบทันที (ย้อนกลับด้วย Ctrl+Z)": "Erase mode: click a wrong wall, door, window or label to delete it at once (undo with Ctrl+Z)", "โหมดต่อผนัง: คลิกปลายผนังที่ขาด แล้วคลิกผนังที่จะต่อไปชน ระบบจะยืดหรือตัดให้พอดีมุม": "Join mode: click near the broken end of a wall, then click the wall it should meet; it is extended or trimmed to the corner", "เลือกผนังที่จะต่อไปชน": "Now click the wall to join to", "ต่อผนังเรียบร้อย": "Walls joined", "ต่อผนังนี้ไม่ได้ ลองคลิกใกล้ปลายที่ขาด": "Cannot join these walls, click nearer the broken end", "• หลัง Trace: ปุ่มยางลบ (E) คลิกลบเส้นผิดทีละเส้น ปุ่มต่อผนัง (J) คลิกปลายที่ขาดแล้วคลิกผนังที่จะชน": "• After tracing: Erase (E) deletes a wrong line per click, Join (J) connects a broken end to the wall it should meet", "พบขอบกระดาษแล้ว ตรวจดูจุดมุมทั้ง # (ลากปรับได้) หรือลากตีกรอบเฉพาะส่วนแปลน ระบบจะ Trace เฉพาะในกรอบ แล้วกดยืนยัน": "Paper found. Check the # corners (drag to adjust), or drag a box around the plan only to trace just that part, then confirm", "ลากจุดมุมทั้ง # ให้ตรงกับขอบกระดาษ หรือลากตีกรอบเฉพาะส่วนแปลน ระบบจะ Trace เฉพาะในกรอบ หรือกด \"ใช้ทั้งภาพ\" ถ้าเป็นภาพสแกนที่ตรงอยู่แล้ว": "Drag the # corners onto the paper edges, or drag a box around the plan only to trace just that part, or press \"Use whole image\" for a straight scan","กำลังเปิด PDF...": "Opening PDF...", "เปิด PDF ไม่สำเร็จ": "Could not open the PDF", "ใช้หน้าแรกของ PDF (มีทั้งหมด # หน้า)": "Using page 1 of the PDF (# pages)", "วางภาพจากคลิปบอร์ดแล้ว": "Image pasted from the clipboard", "• วางภาพ Print Screen ได้ด้วย Ctrl+V หรืออัปโหลดไฟล์ PDF ได้เลย (ภาพ CAD พื้นดำก็ได้ แนะนำปิดเลเยอร์เฟอร์นิเจอร์และเส้นบอกระยะก่อนจับภาพ)": "• Paste a screenshot with Ctrl+V or upload a PDF (dark CAD screens work too; hide furniture and dimension layers before capturing)","คลาวด์": "Cloud", "ยังไม่มีผนังให้ส่งออก": "No walls to export yet", "บันทึก/เปิดโปรเจกต์บนคลาวด์": "Save/open projects in the cloud", "โปรเจกต์บนคลาวด์": "Cloud projects", "ชื่อโปรเจกต์": "Project name", "บันทึกขึ้นคลาวด์": "Save to cloud", "เปิด": "Open", "ลบ": "Delete", "ยังไม่มีโปรเจกต์บนคลาวด์": "No cloud projects yet", "กำลังโหลด...": "Loading...", "ทุกคนที่คุณแชร์หน้านี้ให้ (ปุ่ม Share ของ Claude) จะเห็นและเปิดโปรเจกต์เหล่านี้ได้ ลิงก์ของหน้าจะพาไปที่โปรเจกต์ที่เปิดอยู่": "Everyone you share this page with (Claude's Share button) can see and open these projects. The page link opens the current project", "คลาวด์ใช้ได้เมื่อเปิดผ่านลิงก์ Claude artifact เท่านั้น ในเวอร์ชันนี้ใช้ปุ่ม \"บันทึก\" เป็นไฟล์แทน": "Cloud works only when opened from the Claude artifact link. Here, use \"Save\" to a file instead", "บันทึกขึ้นคลาวด์แล้ว": "Saved to the cloud", "บันทึกขึ้นคลาวด์ไม่สำเร็จ": "Cloud save failed", "เปิดจากคลาวด์ไม่สำเร็จ": "Could not open from the cloud", "ลบโปรเจกต์นี้แล้ว": "Project deleted", "กดอีกครั้งเพื่อยืนยันการลบ": "Press again to confirm delete", "ส่งออก PDF ตามสเกล": "Export PDF to scale", "ขนาดกระดาษ": "Paper size", "สเกล": "Scale", "พอดีหน้า (อัตโนมัติ)": "Fit page (auto)", "ชื่องาน / หัวกระดาษ": "Title", "สร้าง PDF": "Create PDF", "พิมพ์ที่ขนาดจริง 100% (ไม่ย่อ/ขยายให้พอดีหน้า) เพื่อให้วัดระยะด้วยไม้บรรทัดได้ตรงสเกล": "Print at actual size 100% (no fit-to-page) so a ruler measures true to scale", "แปลนใหญ่เกินกระดาษที่สเกลนี้ ลองกระดาษ A3 หรือสเกลเล็กลง": "Plan is too big for this paper at this scale. Try A3 or a smaller scale", "กำลังสร้าง PDF...": "Creating PDF...", "สร้าง PDF ไม่สำเร็จ": "Could not create PDF", "ดาวน์โหลด PDF แล้ว": "PDF downloaded", "โหลดระบบ PDF ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ต)": "Could not load the PDF engine (needs internet)","ย้อนกลับ (Ctrl+Z)": "Undo (Ctrl+Z)", "ทำซ้ำ (Ctrl+Y)": "Redo (Ctrl+Y)", "อัปโหลดสเกต": "Upload sketch", "บันทึกโปรเจกต์เป็นไฟล์ (Ctrl+S)": "Save project to file (Ctrl+S)", "บันทึก": "Save", "เปิดไฟล์โปรเจกต์ (.sketchcad.json)": "Open project file (.sketchcad.json)", "เปิด": "Open", "ตรวจจับผนัง ประตู หน้าต่าง จากภาพสเกตอัตโนมัติ": "Detect walls, doors and windows from the sketch automatically", "ดูโครงสร้าง JSON กลาง": "View the plan JSON", "เปิด/ปิดแถบคุณสมบัติ": "Show/hide properties panel", "เลือก / ลากแก้ไข (V)": "Select / drag to edit (V)", "วาดผนัง (W)": "Draw wall (W)", "วางประตู (D)": "Place door (D)", "วางหน้าต่าง (N)": "Place window (N)", "วางป้ายชื่อห้อง (T)": "Place room label (T)", "ตั้งสเกลระยะจริง (C)": "Set real scale (C)", "เลื่อนมุมมอง (Space / H)": "Pan view (Space / H)", "ล็อกมุมตั้งฉาก #° (Ortho Snap)": "Lock to #° angles (Ortho Snap)", "ดูดเข้ากริดและจุดมุม (Snap)": "Snap to grid and corners (Snap)", "โหมดเลือก: คลิกจุดมุมผนังเพื่อลาก หรือคลิกผนัง/ประตูเพื่อแก้ไข": "Select: drag a wall corner, or click a wall/door to edit", "กำลังวิเคราะห์ภาพสเกตด้วย AI...": "Analysing the sketch...", "ตรวจจับแนวผนัง จุดเชื่อมต่อ ประตู และหน้าต่าง": "Detecting walls, joints, doors and windows", "พื้นที่รวม:": "Total area:", "ตร.ม.": "sq.m.", "# ตร.ม.": "# sq.m.", "ซูมออก": "Zoom out", "ซูมเข้า": "Zoom in", "จัดกึ่งกลางแปลน": "Fit plan to view", "คุณสมบัติ (Inspector)": "Properties (Inspector)", "คลิกเลือก": "Click a", "ผนัง": "wall", "ประตู": "door", "หน้าต่าง": "window", "หรือ": "or", "พื้นที่ห้อง": "room area", "บนแปลนเพื่อแก้ไขระยะ ความหนา หรือชื่อห้อง": "on the plan to edit lengths, thickness or room names", "พื้นที่ห้องอัตโนมัติ (Polygon)": "Detected rooms (Polygon)", "# ห้อง": "# rooms", "ภาพสเกตต้นฉบับ (Underlay)": "Sketch underlay", "ความโปร่งใส (Opacity)": "Opacity", "สเกลภาพสเกต": "Sketch scale", "โหลดแปลนตัวอย่าง": "Load sample plan", "ล้างกระดานใหม่": "Clear board", "ปรับมุม/ดัดภาพสเกตให้ตรง": "Straighten sketch photo", "AI อ่านชื่อห้องและตัวเลขระยะ (ไม่บังคับ)": "AI reads room names and dimensions (optional)", "ใส่ Gemini API key เพื่อให้ AI อ่านลายมือชื่อห้องและตัวเลขระยะ แล้วตั้งสเกลให้อัตโนมัติ ถ้าไม่ใส่ ระบบจะถามความยาวผนัง # ด้านแทน (key เก็บไว้ในเบราว์เซอร์นี้เท่านั้น)": "Add a Gemini API key so AI reads handwritten room names and dimensions and sets the scale. Without it, you will be asked for the length of # wall instead (the key stays in this browser only)", "ในหน้านี้ Claude จะอ่านชื่อห้องและตัวเลขระยะจากภาพให้อัตโนมัติตอนกด Auto-Trace ไม่ต้องใส่ key (ช่อง Gemini key ด้านล่างใช้เมื่อเปิดไฟล์ HTML นอก Claude)": "On this page Claude reads room names and dimensions from the photo during Auto-Trace, no key needed (the Gemini key field is for the HTML file opened outside Claude)", "เลเยอร์ CAD (DXF Layers)": "CAD layers (DXF)", "ตั้งค่า CAD & การวาด": "CAD & drawing settings", "ความหนาผนัง (mm)": "Wall thickness (mm)", "# mm (ก่ออิฐ)": "# mm (masonry)", "# mm (ภายนอก)": "# mm (exterior)", "# mm (ผนังคู่)": "# mm (double wall)", "# mm (ผนังภายใน)": "# mm (interior wall)", "# mm (ผนังภายนอก)": "# mm (exterior wall)", "# mm (ผนังก่ออิฐคู่)": "# mm (double masonry)", "หน่วยแสดงผล": "Display unit", "เมตร (m)": "Metres (m)", "มิลลิเมตร (mm)": "Millimetres (mm)", "รูปแบบหัวเส้นบอกขนาด (CAD Dim Style)": "Dimension terminator (CAD Dim Style)", "Architectural Tick (ขีดเฉียง #°)": "Architectural Tick (#° slash)", "CAD Closed Arrow (หัวลูกศร)": "CAD Closed Arrow", "ตัดต่อมุมผนัง (Miter Joint)": "Mitre wall corners (Miter Joint)", "เส้นบอกขนาดรวมรอบนอก (Overall)": "Overall outside dimensions", "คีย์ลัดและทิปส์:": "Shortcuts and tips:", "เลือก /": "select /", "วาดผนัง /": "wall /", "ประตู /": "door /", "• ลากจุดวงกลมสีฟ้าที่มุมผนังเพื่อขยับผนังทุกด้านที่เชื่อมกันพร้อมกัน": "• Drag the blue corner dots to move every connected wall together", "• กด": "• Press", "หรือคลิกขวาเพื่อหยุดวาดผนังต่อเนื่อง": "or right-click to stop drawing walls", "เพื่อลบวัตถุที่เลือก": "to delete the selection", "บันทึกโปรเจกต์เป็นไฟล์ (งานล่าสุดถูกเก็บในเบราว์เซอร์อัตโนมัติด้วย)": "saves the project to a file (your latest work is also kept in this browser)", "• Auto-Trace อ่านได้ดีที่สุดเมื่อผนังเป็นเส้นตรงแนวนอน/แนวตั้ง เส้นผนังเข้ม หน้าต่างวาดด้วยเส้นบางคู่ ประตูเว้นช่องพร้อมเส้นโค้ง": "• Auto-Trace works best with straight horizontal/vertical bold walls, windows as thin double lines, doors as gaps with a swing arc", "ตั้งสเกลระยะจริง (Calibrate Scale)": "Set real scale (Calibrate)", "ผนังที่คุณเลือกมีความยาวปัจจุบัน": "The selected wall is currently", "มม. กรุณากรอกความยาวจริงที่ต้องการ ระบบจะปรับสเกลทั้งแปลนให้ตรงตามสัดส่วนจริงอัตโนมัติ": "mm long. Enter its real length and the whole plan is rescaled to match.", "ความยาวจริงที่ต้องการ (เมตร)": "Real length (metres)", "ยกเลิก": "Cancel", "ปรับสเกลทั้งแปลน": "Rescale plan", "ปรับภาพสเกตให้ตรง": "Straighten the sketch", "ลากจุดมุมทั้ง # ให้ตรงกับขอบกระดาษ ระบบจะดัดภาพที่ถ่ายเอียงให้ตรงและตัดพื้นหลังออก": "Drag the # corners onto the paper edges; the photo is straightened and the background cropped", "ลากจุดมุมทั้ง # ให้ตรงกับขอบกระดาษ หรือกด \"ใช้ทั้งภาพ\" ถ้าเป็นภาพสแกนที่ตรงอยู่แล้ว": "Drag the # corners onto the paper edges, or press \"Use whole image\" for a straight scan", "พบขอบกระดาษแล้ว ตรวจดูจุดมุมทั้ง # (ลากปรับได้) แล้วกดยืนยัน": "Paper found. Check the # corners (drag to adjust), then confirm", "หมุน #°": "Rotate #°", "หาขอบกระดาษอัตโนมัติ": "Find paper edges", "ใช้ทั้งภาพ": "Use whole image", "ยืนยัน (วาดเอง)": "Confirm (draw myself)", "ยืนยัน + Auto-Trace": "Confirm + Auto-Trace", "โครงสร้างข้อมูลกลาง (Floor Plan JSON)": "Plan data (Floor Plan JSON)", "คัดลอกโค้ด": "Copy", "ดาวน์โหลดไฟล์ .DXF ทันที": "Download .DXF", "ผนัง (Walls)": "Walls", "ประตู (Doors)": "Doors", "หน้าต่าง (Windows)": "Windows", "เส้นบอกขนาด (CAD Dim)": "Dimensions (CAD Dim)", "ขอบเขตห้อง (Polygons)": "Room outlines (Polygons)", "ชื่อห้องและพื้นที่ (Text)": "Room names and areas (Text)", "โหมดเลือก: คลิกจุดมุมผนังเพื่อลาก หรือคลิกผนัง/ประตู/หน้าต่างเพื่อแก้ไข": "Select: drag a wall corner, or click a wall/door/window to edit", "รอบรูป # ม.": "perimeter # m", "พื้นที่ใช้สอยรวมทั้งหมด": "Total floor area", "โหมดวาดผนัง: คลิกวางจุดเริ่มต้นและจุดปลายต่อเนื่อง (กด Esc หรือคลิกขวาเพื่อหยุด)": "Wall: click a start point, then each next point (Esc or right-click to stop)", "โหมดวางประตู: เลื่อนเมาส์ไปบนแนวผนังแล้วคลิกเพื่อเจาะช่องประตู # มม.": "Door: hover over a wall and click to place a # mm door", "โหมดวางหน้าต่าง: เลื่อนเมาส์ไปบนแนวผนังแล้วคลิกเพื่อเจาะช่องหน้าต่าง # มม.": "Window: hover over a wall and click to place a # mm window", "โหมดป้ายชื่อห้อง: คลิกตรงพื้นที่ว่างภายในห้องเพื่อวางป้ายชื่อ": "Room label: click inside a room to place a label", "โหมดตั้งสเกล: คลิกเลือกผนัง # ด้าน แล้วกรอกระยะจริงเพื่อปรับสเกลทั้งแปลน": "Scale: click # wall and enter its real length to rescale the plan", "โหมดเลื่อนมุมมอง: คลิกค้างแล้วลากเพื่อเลื่อนหน้ากระดานแปลน": "Pan: press and drag to move the board", "ความยาวผนัง (mm)": "Wall length (mm)", "ปรับ": "Apply", "ปรับระยะปลายผนัง (# ม.)": "Moves the wall end (# m)", "ลบผนังนี้ (Delete)": "Delete this wall", "ความกว้างช่องเปิด (mm)": "Opening width (mm)", "สลับซ้าย/ขวา": "Flip hinge", "กลับเข้า/ออก": "Flip in/out", "ลากประตู/หน้าต่างบนหน้ากระดานเพื่อเลื่อนตำแหน่งตามแนวผนังได้ทันที": "Drag a door/window on the board to slide it along its wall", "ลบประตูนี้": "Delete this door", "ลบหน้าต่างนี้": "Delete this window", "จุดเชื่อมต่อมุมผนัง: ขยับจุดนี้ ผนังทุกด้านที่เชื่อมอยู่จะยืดหดตามทันที": "Wall corner: move it and every connected wall follows", "ลบจุดมุมและผนังที่เชื่อม": "Delete corner and its walls", "ชื่อห้อง / ข้อความ CAD": "Room name / CAD text", "ลบป้ายชื่อห้องนี้": "Delete this label", "ชื่อห้อง (Auto-Synced กับ DXF)": "Room name (synced to DXF)", "พื้นที่สุทธิ (Polygon)": "Net area (Polygon)", "ความยาวรอบห้อง": "Perimeter", "# ม.": "# m", "คำนวณอัตโนมัติด้วย Shoelace Formula จากจุดมุม # จุด (ลากมุมผนังเพื่อดูพื้นที่เปลี่ยนแบบ Real-time)": "Computed with the shoelace formula from # corners (drag a corner to see it update live)", "โครงสร้างข้อมูลกลาง (Intermediate Floor Plan JSON)": "Plan data (Intermediate Floor Plan JSON)", "Graph-based Model พร้อมข้อมูลพื้นที่ห้อง Polygon ที่คำนวณอัตโนมัติ": "Graph-based model with computed room polygons", "พรีวิวไฟล์ AutoCAD DXF (AC# / R# + Miter Joints + CAD Dim)": "AutoCAD DXF preview (AC# / R# + Miter Joints + CAD Dim)", "แยกเลเยอร์ A-WALL (Miter), A-DOOR, A-WIND, A-AREA, A-TEXT และ Native AutoCAD DIMENSION (*D Blocks)": "Layers A-WALL (Miter), A-DOOR, A-WIND, A-AREA, A-TEXT and native AutoCAD DIMENSION (*D blocks)", "แยกเลเยอร์ A-WALL (Miter), A-DOOR, A-WIND, A-AREA, A-TEXT และ CAD Dimensions (Exploded Lines + Text)": "Layers A-WALL (Miter), A-DOOR, A-WIND, A-AREA, A-TEXT and CAD dimensions (exploded lines + text)", "Entities: # ชิ้น • ขนาดไฟล์ # KB": "Entities: # • file size # KB", "Ortho Lock #°: ปิด": "Ortho Lock #°: off", "Ortho Lock #°: เปิด": "Ortho Lock #°: on", "Grid Snap (#cm): ปิด": "Grid Snap (#cm): off", "Grid Snap (#cm): เปิด": "Grid Snap (#cm): on", "ระบบตัดต่อมุมผนัง Miter Joint: เปิด": "Miter joints: on", "ระบบตัดต่อมุมผนัง Miter Joint: ปิด": "Miter joints: off", "กำลังตรวจจับแปลนจากภาพสเกต...": "Detecting the plan in your sketch...", "#/# ปรับความคมชัด แก้ภาพเอียง และหาแนวเส้นผนัง": "#/# Cleaning the image, fixing tilt, finding wall lines", "#/# ต่อมุมผนัง หาช่องประตูและหน้าต่าง": "#/# Joining corners, finding doors and windows", "#/# AI กำลังอ่านชื่อห้องและตัวเลขระยะ": "#/# AI is reading room names and dimensions", "ตรวจพบ # ผนัง, # ประตู, # หน้าต่าง, # ห้อง": "Found # walls, # doors, # windows, # rooms", "ตรวจพบ # ผนัง, # ประตู, # หน้าต่าง, # ห้อง (แก้ภาพเอียง #°)": "Found # walls, # doors, # windows, # rooms (tilt fixed #°)", "ขั้นสุดท้าย: ผนังที่ไฮไลต์อยู่คือผนังที่ยาวที่สุด กรอกความยาวจริงตามที่เขียนในสเกต แล้วระบบจะปรับสเกลทั้งแปลน (ข้ามได้ แล้วใช้เครื่องมือตั้งสเกลภายหลัง)": "Last step: the highlighted wall is the longest one. Enter its real length from your sketch and the plan is rescaled (you can skip and use the scale tool later)", "วาดผนังปิดล้อมให้ครบรอบ เพื่อคำนวณพื้นที่ห้องอัตโนมัติ": "Close a loop of walls to compute room areas", "ล้างเส้นแปลนทั้งหมดแล้ว (เริ่มวาดใหม่ด้วยเครื่องมือผนัง)": "Plan cleared (start again with the wall tool)", "AI อ่านตัวหนังสือไม่สำเร็จ": "AI could not read the text", "AI ไม่ตอบ (ลองใหม่ภายหลัง)": "AI did not answer (try again later)", "AI ไม่ส่งผลลัพธ์": "AI returned nothing", "Auto-Trace ไม่สำเร็จ": "Auto-Trace failed", "วาดผนังทับภาพสเกตได้เลย": "you can draw walls over the sketch", "(ตรวจสอบ API key / ชื่อโมเดล)": "(check the API key / model name)", "กรุณากรอกความยาวที่ถูกต้อง": "Please enter a valid length", "กรุณาคลิกวางลงบนแนวผนังที่มีอยู่": "Please click on an existing wall", "กรุณาคลิกเลือกผนัง # ด้านที่ต้องการใช้เป็นระยะอ้างอิง": "Click # wall to use as the reference length", "กรุณาอัปโหลดภาพสเกตก่อน": "Please upload a sketch first", "กู้คืนงานล่าสุดจากเบราว์เซอร์แล้ว (กด \"โหลดแปลนตัวอย่าง\" เพื่อเริ่มใหม่)": "Restored your latest work from this browser (press \"Load sample plan\" to start over)", "คัดลอกข้อมูลไปยังคลิปบอร์ดแล้ว": "Copied to clipboard", "ดาวน์โหลดไฟล์ .DXF สำเร็จ! เปิดได้ใน AutoCAD / LibreCAD / DraftSight (หน่วย มม.)": "DXF downloaded. Opens in AutoCAD / LibreCAD / DraftSight (units: mm)", "ตั้งสเกลจากตัวเลขระยะในภาพ (# จุดยืนยัน)": "Scale set from the dimensions in the photo (# confirming)", "ทำซ้ำ (Redo)": "Redo", "ย้อนกลับ (Undo)": "Undo", "บันทึก API key แล้ว (เฉพาะเบราว์เซอร์นี้)": "API key saved (this browser only)", "บันทึกไฟล์โปรเจกต์แล้ว (เปิดกลับมาแก้ต่อได้ด้วยปุ่ม \"เปิด\")": "Project saved (reopen it with \"Open\")", "ปรับความยาวผนังเป็น # มม. แล้ว": "Wall length set to # mm", "ปรับภาพแล้ว กด \"Auto-Trace\" หรือวาดผนังทับได้เลย": "Photo straightened. Press \"Auto-Trace\" or draw over it", "ปรับสเกลทั้งแปลน (#%) เรียบร้อยแล้ว": "Plan rescaled (#%)", "ยังไม่มีภาพสเกต": "No sketch yet", "ลบ API key แล้ว": "API key removed", "ลบวัตถุที่เลือกเรียบร้อย": "Selection deleted", "วางประตูเรียบร้อย (ตัดช่องผนังอัตโนมัติ)": "Door placed (wall opening cut)", "วางหน้าต่างเรียบร้อย (ตัดช่องผนังอัตโนมัติ)": "Window placed (wall opening cut)", "หาขอบกระดาษไม่เจอ กรุณาลากจุดมุมเอง": "Paper edges not found, please drag the corners", "ห้องใหม่ #": "New room #", "เปลี่ยนสไตล์เส้นบอกขนาดเป็น Architectural #° Tick": "Dimension style: Architectural #° Tick", "เปลี่ยนสไตล์เส้นบอกขนาดเป็น CAD Arrow": "Dimension style: CAD Arrow", "เปิดไฟล์ภาพนี้ไม่ได้": "Cannot open this image", "เปิดไฟล์ไม่ได้": "Cannot open the file", "เพิ่มป้ายชื่อห้องแล้ว (แก้ไขข้อความได้ที่แถบด้านขวา)": "Room label added (edit it in the right panel)", "โหลดแปลนตัวอย่างพร้อมภาพสเกตเรียบร้อย": "Sample plan and sketch loaded", "ไม่พบผนังที่ต่อกันเป็นแปลน": "no connected walls found", "ไม่พบเส้นผนังแนวตรง": "no straight wall lines found", "ไม่พบเส้นหมึกในภาพ": "no ink lines found in the image", "ไม่สามารถคัดลอกได้": "Could not copy", "ไม่ใช่ไฟล์โปรเจกต์ SketchCAD": "not a SketchCAD project file", "ไม่ได้บันทึกไฟล์ (ถูกยกเลิก)": "File not saved (cancelled)", "ใช้ปุ่มคัดลอกแทนได้": "use the Copy button instead", "... (แสดงตัวอย่าง # จากทั้งหมด # บรรทัด — กดปุ่มดาวน์โหลดเพื่อรับไฟล์ฉบับเต็ม)": "... (showing # of # lines — download for the full file)", "(แสดงตัวอย่าง # จากทั้งหมด # บรรทัด": "(showing # of # lines", "กดปุ่มดาวน์โหลดเพื่อรับไฟล์ฉบับเต็ม)": "download for the full file)", "Living / รับแขก": "Living", "Bedroom / ห้องนอน": "Bedroom", "Bath / ห้องน้ำ": "Bath", "มม.": "mm", "ม.": "m", "มุมมอง 3D (แสงเงา)": "3D view (light & shadow)", "แนะนำการใช้งาน": "Quick guide", "เปลี่ยนภาษา": "Change language", "กลับไปแปลน #D": "Back to #D plan", "มุมมอง #D (แสงเงา)": "#D view (light & shadow)", "ตำแหน่งดวงอาทิตย์": "Sun position", "เงา": "Shadows", "ความสูงผนัง": "Wall height", "ลากเพื่อหมุน • ล้อเมาส์เพื่อซูม • คลิกขวาลากเพื่อเลื่อน": "Drag to orbit • wheel to zoom • right-drag to pan", "กำลังโหลด 3D...": "Loading 3D...", "โหลดระบบ 3D ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ต)": "Could not load 3D (needs internet)", "ยังไม่มีผนังให้แสดงใน 3D": "No walls to show in 3D yet", "ข้าม": "Skip", "ย้อนกลับ": "Back", "ถัดไป": "Next", "เริ่มใช้งาน": "Start"};
     const TOUR_STEPS = [{"sel": "#uploadSketchLabel", "th": ["1. อัปโหลดรูปสเกต", "ถ่ายรูปแปลนที่วาดมือแล้วอัปโหลด ลากจุดมุม 4 จุดให้ตรงขอบกระดาษ แล้วกด \"ยืนยัน + Auto-Trace\""], "en": ["1. Upload your sketch", "Take a photo of the hand-drawn plan and upload it. Drag the 4 corners to the paper edges, then press \"Confirm + Auto-Trace\""]}, {"sel": "#btnAiTrace", "th": ["2. ให้ระบบวาดให้", "Auto-Trace หาผนัง ประตู และหน้าต่างให้เอง จากนั้นกรอกความยาวจริงของผนังที่ไฮไลต์ 1 ด้าน เพื่อตั้งสเกล"], "en": ["2. Let it draw for you", "Auto-Trace finds walls, doors and windows. Then enter the real length of the highlighted wall to set the scale"]}, {"sel": "#leftToolbar", "th": ["3. แก้ไขให้ถูกต้อง", "ใช้เครื่องมือด้านซ้ายวาดผนัง วางประตูหน้าต่าง หรือลากจุดมุมสีฟ้าเพื่อปรับ กด Ctrl+Z เพื่อย้อนกลับ"], "en": ["3. Fix anything", "Use the left tools to draw walls, place doors and windows, or drag the blue corners. Ctrl+Z undoes"]}, {"sel": "#rightActions", "th": ["4. ดู 3D แล้วส่งออก", "กด 3D เพื่อดูบ้านพร้อมแสงเงา กดบันทึกเพื่อเก็บงาน และ Export .DXF เพื่อเปิดใน AutoCAD"], "en": ["4. See it in 3D, then export", "Press 3D to see the house with light and shadow, Save to keep your work, and Export .DXF for AutoCAD"]}];
     const I18N = { lang: 'th' };
     const TH_RE = /[\u0E00-\u0E7F]/;
@@ -2550,6 +2561,38 @@
         return;
       }
 
+      // Tool: ERASE / JOIN (fix a trace quickly)
+      if (state.tool === 'erase' || state.tool === 'join') {
+        let hit = hitTest(pos.x, pos.y);
+        // a corner was hit: use the nearest wall through it (short traced bits are mostly corners)
+        if (hit?.type === 'node' || hit?.type === 'detectedRoom') {
+          let best = null, bd = Infinity;
+          for (const w of state.walls) {
+            const geo = wallGeometry(w); if (!geo) continue;
+            const d = pointToSegmentDist(world.x, world.y, geo.n1.x, geo.n1.y, geo.n2.x, geo.n2.y).dist;
+            if (d < bd) { bd = d; best = w; }
+          }
+          hit = best && bd <= 30 / state.camera.scale ? { type: 'wall', id: best.id } : null;
+        }
+        if (state.tool === 'erase') {
+          if (hit && hit.type !== 'detectedRoom') { state.selected = hit; deleteSelected(); }
+          return;
+        }
+        if (!hit || hit.type !== 'wall') return;
+        if (!state.joinFrom || !getWall(state.joinFrom.wallId)) {
+          state.joinFrom = { wallId: hit.id, x: world.x, y: world.y };
+          state.selected = hit; updateInspector(); render();
+          showToast('เลือกผนังที่จะต่อไปชน', 'info');
+          return;
+        }
+        const ok = joinWalls(state.joinFrom.wallId, state.joinFrom, hit.id);
+        state.joinFrom = null; state.selected = null;
+        if (ok) { rebuildGeometryCache(); pushHistory(); showToast('ต่อผนังเรียบร้อย', 'success'); }
+        else showToast('ต่อผนังนี้ไม่ได้ ลองคลิกใกล้ปลายที่ขาด', 'warn');
+        updateInspector(); render();
+        return;
+      }
+
       // Tool: SELECT
       if (state.tool === 'select') {
         const hit = hitTest(pos.x, pos.y);
@@ -2821,13 +2864,16 @@
       window: 'โหมดวางหน้าต่าง: เลื่อนเมาส์ไปบนแนวผนังแล้วคลิกเพื่อเจาะช่องหน้าต่าง 1200 มม.',
       room: 'โหมดป้ายชื่อห้อง: คลิกตรงพื้นที่ว่างภายในห้องเพื่อวางป้ายชื่อ',
       calibrate: 'โหมดตั้งสเกล: คลิกเลือกผนัง 1 ด้าน แล้วกรอกระยะจริงเพื่อปรับสเกลทั้งแปลน',
-      pan: 'โหมดเลื่อนมุมมอง: คลิกค้างแล้วลากเพื่อเลื่อนหน้ากระดานแปลน'
+      pan: 'โหมดเลื่อนมุมมอง: คลิกค้างแล้วลากเพื่อเลื่อนหน้ากระดานแปลน',
+      erase: 'โหมดลบ: คลิกผนัง ประตู หน้าต่าง หรือป้ายชื่อที่ผิด เพื่อลบทันที (ย้อนกลับด้วย Ctrl+Z)',
+      join: 'โหมดต่อผนัง: คลิกปลายผนังที่ขาด แล้วคลิกผนังที่จะต่อไปชน ระบบจะยืดหรือตัดให้พอดีมุม'
     };
 
     function setTool(toolName) {
       state.tool = toolName;
       state.drawingStartNodeId = null;
       state.hoverWallPlacement = null;
+      state.joinFrom = null;
 
       document.querySelectorAll('.tool-btn').forEach(btn => {
         const active = btn.dataset.tool === toolName;
@@ -2900,6 +2946,54 @@
       updateInspector();
       render();
       showToast('ลบวัตถุที่เลือกเรียบร้อย', 'info');
+    }
+
+    // Extend or trim wall A (the end nearer the click) to meet wall B: an L corner if they meet near B's end,
+    // otherwise a T junction that splits B. Parallel walls: A's end jumps to B's nearer end (closes a gap).
+    function joinWalls(aId, click, bId) {
+      const A = getWall(aId), B = getWall(bId);
+      if (!A || !B || A === B) return false;
+      const a1 = getNode(A.start), a2 = getNode(A.end), b1 = getNode(B.start), b2 = getNode(B.end);
+      const moveStart = dist(click.x, click.y, a1.x, a1.y) < dist(click.x, click.y, a2.x, a2.y);
+      const endA = moveStart ? a1 : a2, fixA = moveStart ? a2 : a1;
+      if (endA.id === B.start || endA.id === B.end) return false;
+      const oldLen = dist(a1.x, a1.y, a2.x, a2.y);
+      const r = { x: endA.x - fixA.x, y: endA.y - fixA.y }, sv = { x: b2.x - b1.x, y: b2.y - b1.y };
+      const den = r.x * sv.y - r.y * sv.x, lenB = Math.hypot(sv.x, sv.y);
+      let target;
+      if (Math.abs(den) < 0.02 * Math.hypot(r.x, r.y) * lenB) {
+        target = dist(endA.x, endA.y, b1.x, b1.y) < dist(endA.x, endA.y, b2.x, b2.y) ? b1 : b2;
+      } else {
+        const qx = b1.x - fixA.x, qy = b1.y - fixA.y;
+        const t = (qx * sv.y - qy * sv.x) / den, u = (qx * r.y - qy * r.x) / den;
+        if (t <= 0.05) return false; // the corner lies behind A: would fold the wall back on itself
+        const X = { x: Math.round(fixA.x + t * r.x), y: Math.round(fixA.y + t * r.y) };
+        const near = Math.max(B.thickness * 1.5, 150);
+        if (u <= 0 || dist(X.x, X.y, b1.x, b1.y) <= near) { target = b1; }
+        else if (u >= 1 || dist(X.x, X.y, b2.x, b2.y) <= near) { target = b2; }
+        if (target) { target.x = X.x; target.y = X.y; clampOpeningsOnConnectedWalls(target.id); }
+        else {
+          target = { id: nextId('n'), x: X.x, y: X.y };
+          state.nodes.push(target);
+          splitWallAtNode(B.id, target.id);
+        }
+      }
+      // merge A's loose end into the target corner
+      state.walls.forEach(w => { if (w.start === endA.id) w.start = target.id; if (w.end === endA.id) w.end = target.id; });
+      state.nodes = state.nodes.filter(n => n.id !== endA.id);
+      const seen = new Set();
+      state.walls = state.walls.filter(w => {
+        const k = [w.start, w.end].sort().join('|');
+        if (w.start === w.end || seen.has(k)) { state.openings = state.openings.filter(o => o.wallId !== w.id); return false; }
+        seen.add(k); return true;
+      });
+      // openings on A are measured from its start: keep them in place when the start moved
+      if (moveStart) {
+        const nA = getWall(aId), n1 = nA && getNode(nA.start), n2 = nA && getNode(nA.end);
+        if (n1 && n2) { const d = dist(n1.x, n1.y, n2.x, n2.y) - oldLen; state.openings.forEach(o => { if (o.wallId === aId) o.offsetMm = Math.max(0, o.offsetMm + d); }); }
+      }
+      pruneOrphanNodes();
+      return true;
     }
 
     function pruneOrphanNodes() {
@@ -4416,7 +4510,10 @@
     // 10c. AUTO-TRACE ORCHESTRATION + OPTIONAL GEMINI TEXT READING + SCALE
     // =========================================================================
     const AI_KEY_STORE = 'sketchcad.geminiKey', AI_MODEL_STORE = 'sketchcad.geminiModel';
-    const aiCfg = { key: '', model: 'gemini-flash-latest' };
+    const aiCfg = { key: '', model: '' };
+    // Claude keys start with sk-ant-; anything else is treated as a Gemini key
+    const aiProvider = () => !aiCfg.key ? '' : (aiCfg.key.startsWith('sk-ant-') ? 'claude' : 'gemini');
+    const aiModel = (p) => { const m = (aiCfg.model || '').trim(); return m && (m.startsWith('claude') === (p === 'claude')) ? m : (p === 'claude' ? 'claude-opus-5-5' : 'gemini-flash-latest'); };
     try { aiCfg.key = localStorage.getItem(AI_KEY_STORE) || ''; aiCfg.model = localStorage.getItem(AI_MODEL_STORE) || aiCfg.model; } catch (e) { /* no storage */ }
 
     const nextFrame = () => new Promise(r => setTimeout(r, 40));
@@ -4428,7 +4525,7 @@
         if (!smp) return;
         try { const lim = await smp.limits(); if (lim && lim.images) claudeSample = smp; } catch (e) { /* unavailable */ }
         if (claudeSample) {
-          document.getElementById('aiStatus').textContent = 'ในหน้านี้ Claude จะอ่านชื่อห้องและตัวเลขระยะจากภาพให้อัตโนมัติตอนกด Auto-Trace ไม่ต้องใส่ key (ช่อง Gemini key ด้านล่างใช้เมื่อเปิดไฟล์ HTML นอก Claude)';
+          document.getElementById('aiStatus').textContent = 'ในหน้านี้ Claude ดูภาพให้อัตโนมัติตอนกด Auto-Trace ไม่ต้องใส่ key: แยกผนังออกจากเส้นบอกระยะและเฟอร์นิเจอร์ และอ่านตัวเลขระยะเพื่อตั้งสเกล (ช่อง key ด้านล่างใช้เมื่อเปิดแอปนอก Claude)';
         }
       }).catch(() => {});
       window.claude.use('downloads').then(d => { claudeDownloads = d; }).catch(() => {});
@@ -4447,6 +4544,82 @@
         return Array.isArray(val) ? val : (Array.isArray(val?.items) ? val.items : []);
       }
       return readSketchTextWithGemini(canvas);
+    }
+
+    // One Claude look at the plan: wall centre lines (to sort the traced lines) and the text (for names and scale).
+    // Pixel coordinates: Claude places points better in pixels than in normalized units.
+    const PLAN_PROMPT = (W, H) => `This image is an architectural floor plan, ${W} x ${H} pixels: a hand sketch, a photo of paper, a scan or a CAD screenshot. Labels may be Thai or English. ` +
+      'Answer two things. ' +
+      '1) "walls": every wall as a straight segment along the middle of the wall, [x1, y1, x2, y2] in pixels of this image (origin top left). ' +
+      'Run a wall straight through its door and window openings. Split a wall where it turns or where another wall meets it. A curved wall: a few short segments. ' +
+      'Do NOT include dimension lines, extension lines, leaders, arrows or ticks, furniture, beds, tables, chairs, sanitary fixtures, kitchen counters, stairs, door leaves, door swing arcs, hatching, grid lines, text, or the border of the paper or screen. ' +
+      '2) "items": every piece of text. kind = "room" for room names, "dimension" for length annotations, ' +
+      '"room_size" for a size written inside a room such as "3.50M x 4.00M" (width_mm = first number, depth_mm = second), otherwise "other". ' +
+      'For dimensions give value_mm ("4.50 m" or "4.5" -> 4500, "350 cm" -> 3500, "3500" -> 3500). box_px = [x0, y0, x1, y1] of the text in pixels. Copy the text exactly as written. ' +
+      'Reply with JSON only: {"walls": [[x1, y1, x2, y2], ...], "items": [{"text", "kind", "value_mm", "width_mm", "depth_mm", "box_px"}, ...]}';
+
+    async function callClaudeApi(canvas, prompt) {
+      const model = aiModel('claude');
+      const body = { model, max_tokens: 16000, messages: [{ role: 'user', content: [
+        { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: canvas.toDataURL('image/jpeg', 0.9).split(',')[1] } },
+        { type: 'text', text: prompt }] }] };
+      const headers = { 'content-type': 'application/json', 'x-api-key': aiCfg.key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' };
+      // models that can hand a declined request to another model in the same call
+      if (/^claude-(fable-5-[12]|opus-5(-5)?|sonnet-5-5)$/.test(model)) { body.fallbacks = 'default'; headers['anthropic-beta'] = 'server-side-fallback-2026-07-01'; }
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers, body: JSON.stringify(body) });
+      if (!r.ok) {
+        let msg = ''; try { msg = (await r.json())?.error?.message || ''; } catch (e) { /* not json */ }
+        throw new Error(`HTTP ${r.status}${r.status === 401 || r.status === 403 ? ' (ตรวจสอบ API key)' : ''}${msg ? ' ' + msg : ''}`);
+      }
+      const data = await r.json();
+      if (data.stop_reason === 'refusal') throw new Error('AI ปฏิเสธคำขอนี้');
+      const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+      const a = text.indexOf('{'), b = text.lastIndexOf('}');
+      if (a < 0 || b < a) throw new Error('AI ไม่ส่งผลลัพธ์');
+      return JSON.parse(text.slice(a, b + 1));
+    }
+
+    async function readPlanWithClaude(src) {
+      // keep within the size Claude reads without resizing, so the pixels it answers in are ours
+      const k = Math.min(1, 1568 / Math.max(src.width, src.height));
+      const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+      const prompt = PLAN_PROMPT(c.width, c.height);
+      let val;
+      if (claudeSample) val = await claudeSample.json(prompt, { images: [await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9))] });
+      else val = await callClaudeApi(c, prompt);
+      const num4 = (a) => Array.isArray(a) && a.length === 4 && a.every(v => Number.isFinite(+v));
+      const walls = (Array.isArray(val?.walls) ? val.walls : []).filter(num4).map(a => a.map(v => +v / k));
+      const items = (Array.isArray(val) ? val : (Array.isArray(val?.items) ? val.items : [])).map(it =>
+        num4(it?.box_px) ? { ...it, box_2d: [it.box_px[1] / c.height * 1000, it.box_px[0] / c.width * 1000, it.box_px[3] / c.height * 1000, it.box_px[2] / c.width * 1000] } : it);
+      return { walls, items };
+    }
+
+    // Keep traced pieces that lie on a wall Claude saw; drop dimension, furniture and border lines.
+    // The trace stays the geometry (it is pixel exact); Claude only says which lines are walls.
+    function filterPiecesByAi(res, segs) {
+      if (segs.length < 3) return 0;
+      const tol = Math.max(0.03 * Math.max(res.w, res.h), 3 * res.sw);
+      const segDist = (x, y, s) => {
+        const dx = s[2] - s[0], dy = s[3] - s[1], L2 = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((x - s[0]) * dx + (y - s[1]) * dy) / L2));
+        return Math.hypot(x - s[0] - t * dx, y - s[1] - t * dy);
+      };
+      const onWall = (pc) => {
+        const dx = pc.p1.x - pc.p0.x, dy = pc.p1.y - pc.p0.y, L = Math.hypot(dx, dy) || 1;
+        let hit = 0;
+        for (let i = 0; i <= 4; i++) {
+          const x = pc.p0.x + dx * i / 4, y = pc.p0.y + dy * i / 4;
+          if (segs.some(sg => { const sl = Math.hypot(sg[2] - sg[0], sg[3] - sg[1]) || 1; return Math.abs(dx * (sg[2] - sg[0]) + dy * (sg[3] - sg[1])) / (L * sl) > 0.9 && segDist(x, y, sg) <= tol; })) hit++;
+        }
+        return hit >= 3;
+      };
+      const total = (ps) => ps.reduce((a, pc) => a + Math.hypot(pc.p1.x - pc.p0.x, pc.p1.y - pc.p0.y), 0);
+      const keep = res.pieces.filter(onWall);
+      if (total(keep) < 0.4 * total(res.pieces)) return 0; // AI and trace disagree too much: keep the trace as is
+      const n = res.pieces.length - keep.length;
+      res.pieces = keep;
+      return n;
     }
 
     async function runAutoTrace() {
@@ -4470,6 +4643,13 @@
           sk.offsetXMm = ccx - sk.worldWidthMm / 2; sk.offsetYMm = ccy - sk.worldHeightMm / 2;
           sk.image = res.canvas;
         }
+        let aiPlan = null, aiDropped = 0;
+        if (claudeSample || aiProvider() === 'claude') {
+          subEl.textContent = 'AI กำลังดูภาพ แยกผนัง ประตู ตัวเลขระยะ และเฟอร์นิเจอร์';
+          await nextFrame();
+          try { aiPlan = await readPlanWithClaude(res.canvas); aiDropped = filterPiecesByAi(res, aiPlan.walls); }
+          catch (err) { console.warn(err); showToast('AI อ่านภาพไม่สำเร็จ ใช้ผล Trace ปกติแทน: ' + err.message, 'warn'); }
+        }
         subEl.textContent = '2/3 ต่อมุมผนัง หาช่องประตูและหน้าต่าง';
         await nextFrame();
         const plan = applyTraceResult(res);
@@ -4479,7 +4659,9 @@
         rebuildGeometryCache();
 
         let textInfo = null;
-        if (claudeSample || aiCfg.key) {
+        if (aiPlan) {
+          try { textInfo = applySketchText(aiPlan.items, res); } catch (err) { console.warn(err); }
+        } else if (!claudeSample && aiProvider() === 'gemini') {
           subEl.textContent = '3/3 AI กำลังอ่านชื่อห้องและตัวเลขระยะ';
           await nextFrame();
           try { textInfo = applySketchText(await readSketchText(res.canvas), res); }
@@ -4488,6 +4670,7 @@
         rebuildGeometryCache(); pushHistory(); updateInspector(); zoomToFit(); render();
         const nDoor = state.openings.filter(o => o.type === 'door').length, nWin = state.openings.length - nDoor;
         showToast(`ตรวจพบ ${state.walls.length} ผนัง, ${nDoor} ประตู, ${nWin} หน้าต่าง, ${state.detectedRooms.length} ห้อง${res.deskewDeg ? ` (แก้ภาพเอียง ${res.deskewDeg.toFixed(1)}°)` : ''}`, 'success');
+        if (aiDropped) showToast(`AI ตัดเส้นที่ไม่ใช่ผนังออก ${aiDropped} เส้น`, 'info');
         if (textInfo?.scaled) {
           showToast(`ตั้งสเกลจากตัวเลขระยะในภาพ (${textInfo.support} จุดยืนยัน)`, 'success');
         } else if (sk.isCustomUpload) {
@@ -4519,7 +4702,7 @@
     }
 
     async function readSketchTextWithGemini(canvas) {
-      const model = (aiCfg.model || 'gemini-flash-latest').trim();
+      const model = aiModel('gemini');
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
       const prompt = TEXT_PROMPT;
       const payload = {
@@ -4650,8 +4833,8 @@
       const det = Vision.detectPaperQuad(rectify.img);
       rectify.quad = det.quad;
       document.getElementById('rectifyHint').textContent = det.found
-        ? 'พบขอบกระดาษแล้ว ตรวจดูจุดมุมทั้ง 4 (ลากปรับได้) แล้วกดยืนยัน'
-        : 'ลากจุดมุมทั้ง 4 ให้ตรงกับขอบกระดาษ หรือกด "ใช้ทั้งภาพ" ถ้าเป็นภาพสแกนที่ตรงอยู่แล้ว';
+        ? 'พบขอบกระดาษแล้ว ตรวจดูจุดมุมทั้ง 4 (ลากปรับได้) หรือลากตีกรอบเฉพาะส่วนแปลน ระบบจะ Trace เฉพาะในกรอบ แล้วกดยืนยัน'
+        : 'ลากจุดมุมทั้ง 4 ให้ตรงกับขอบกระดาษ หรือลากตีกรอบเฉพาะส่วนแปลน ระบบจะ Trace เฉพาะในกรอบ หรือกด "ใช้ทั้งภาพ" ถ้าเป็นภาพสแกนที่ตรงอยู่แล้ว';
       document.getElementById('rectifyModal').classList.remove('hidden');
       drawRectify();
     }
@@ -4674,11 +4857,22 @@
       c.addEventListener('pointerdown', (e) => {
         const p = pos(e); let bi = -1, bd = 24;
         rectify.quad.forEach((q, i) => { const d = Math.hypot(q.x * rectify.s - p.x, q.y * rectify.s - p.y); if (d < bd) { bd = d; bi = i; } });
-        rectify.drag = bi; if (bi >= 0) c.setPointerCapture(e.pointerId); drawRectify();
+        rectify.drag = bi; rectify.box = null;
+        // not on a corner: drag a box around the plan instead
+        if (bi < 0) { rectify.box = { x: p.x / rectify.s, y: p.y / rectify.s }; rectify.drag = -2; }
+        c.setPointerCapture(e.pointerId); drawRectify();
       });
       c.addEventListener('pointermove', (e) => {
-        if (rectify.drag < 0) return;
+        if (rectify.drag === -1) return;
         const p = pos(e);
+        if (rectify.drag === -2) {
+          const W = rectify.img.width, H = rectify.img.height, b = rectify.box;
+          const x = Math.min(Math.max(p.x / rectify.s, 0), W), y = Math.min(Math.max(p.y / rectify.s, 0), H);
+          if (Math.abs(x - b.x) < 10 || Math.abs(y - b.y) < 10) return;
+          const x0 = Math.min(x, b.x), x1 = Math.max(x, b.x), y0 = Math.min(y, b.y), y1 = Math.max(y, b.y);
+          rectify.quad = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+          drawRectify(); return;
+        }
         rectify.quad[rectify.drag] = { x: Math.min(Math.max(p.x / rectify.s, 0), rectify.img.width), y: Math.min(Math.max(p.y / rectify.s, 0), rectify.img.height) };
         drawRectify();
       });
@@ -4832,7 +5026,7 @@
     const aiKeyInput = document.getElementById('aiKeyInput'), aiModelInput = document.getElementById('aiModelInput');
     aiKeyInput.value = aiCfg.key; aiModelInput.value = aiCfg.model;
     aiKeyInput.addEventListener('change', () => { aiCfg.key = aiKeyInput.value.trim(); try { localStorage.setItem(AI_KEY_STORE, aiCfg.key); } catch (e) {} showToast(aiCfg.key ? 'บันทึก API key แล้ว (เฉพาะเบราว์เซอร์นี้)' : 'ลบ API key แล้ว', 'info'); });
-    aiModelInput.addEventListener('change', () => { aiCfg.model = aiModelInput.value.trim() || 'gemini-flash-latest'; try { localStorage.setItem(AI_MODEL_STORE, aiCfg.model); } catch (e) {} });
+    aiModelInput.addEventListener('change', () => { aiCfg.model = aiModelInput.value.trim(); try { localStorage.setItem(AI_MODEL_STORE, aiCfg.model); } catch (e) {} });
 
     document.getElementById('btnAiTrace').addEventListener('click', runAutoTrace);
 
@@ -5210,6 +5404,8 @@
         case 't': setTool('room'); break;
         case 'c': setTool('calibrate'); break;
         case 'h': setTool('pan'); break;
+        case 'e': setTool('erase'); break;
+        case 'j': setTool('join'); break;
         case ' ':
           if (!state.spacePressed) {
             state.spacePressed = true;
