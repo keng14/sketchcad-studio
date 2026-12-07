@@ -3925,17 +3925,38 @@
           if (!l.ints.length) l.ints = [[s0, s1]];
         }
 
+        let cadMode = false;
         // 2b'. Plans drawn with double-line walls (CAD prints, careful sketches): every wall has two faces, so a
         //      single line is furniture, a door leaf or a dimension. Keep only the double ones.
         {
           const len = (l) => span(l)[1] - span(l)[0], long = lines.filter(l => len(l) >= 0.12 * maxDim);
           const tot = long.reduce((a, l) => a + len(l), 0), dblLen = long.filter(l => l.dbl).reduce((a, l) => a + len(l), 0);
-          if (tot && dblLen >= 0.4 * tot) for (let i = lines.length - 1; i >= 0; i--) if (!lines[i].dbl) lines.splice(i, 1);
+          if (tot && dblLen >= 0.4 * tot) {
+            cadMode = true;
+            for (let i = lines.length - 1; i >= 0; i--) if (!lines[i].dbl) lines.splice(i, 1);
+            // A CAD wall has both faces drawn along its run; a 'double line' made of a chair edge next to a table
+            // edge, or a wall line running on into a dimension extension, has one face missing. Keep only the
+            // stretches where both faces are inked.
+            const faceInk = (l, f, t) => { const q = l.pos + f * l.dbl / 2, k = Math.max(2, Math.round(0.2 * l.dbl)); for (let d = -k; d <= k; d++) { const x = Math.round(l.o === 'h' ? t : q + d), y = Math.round(l.o === 'h' ? q + d : t); if (x >= 0 && y >= 0 && x < w && y < h && dark[y * w + x]) return true; } return false; };
+            for (let i = lines.length - 1; i >= 0; i--) {
+              const l = lines[i], gap = Math.max(4, l.dbl), out = [];
+              for (const [a, b] of l.ints) {
+                let s0 = null, last = null;
+                for (let t = Math.round(a); t <= b + 1; t++) {
+                  const on = t <= b && faceInk(l, -1, t) && faceInk(l, 1, t);
+                  if (on) { if (s0 === null) s0 = t; last = t; }
+                  else if (s0 !== null && (t > b || t - last > gap)) { if (last - s0 >= 2 * l.dbl) out.push([s0, last]); s0 = null; }
+                }
+              }
+              l.ints = out; if (!out.length) lines.splice(i, 1);
+            }
+          }
         }
         // 2c. Diagonal / curved strokes: ink not explained by the long straight lines. Short H/V strokes that
         //     are only the flat part of a curve are dropped, and a gap spanned by a curve (bay wall) is closed by it.
         const longMin = 0.12 * maxDim, slen = (l) => span(l)[1] - span(l)[0];
-        const curves = traceCurves({ w, h, dark, lines: lines.filter(l => slen(l) >= longMin), span, r, thinCut, maxDim });
+        // shortcut: CAD mode skips curves (door swings and dimension text read as walls); curved CAD walls are lost, add a double-curve check if KEN needs them
+        const curves = cadMode ? [] : traceCurves({ w, h, dark, lines: lines.filter(l => slen(l) >= longMin), span, r, thinCut, maxDim });
         const linePt = (l, t) => l.o === 'h' ? { x: t, y: l.pos } : { x: l.pos, y: t };
         for (let i = lines.length - 1; i >= 0; i--) {
           const l = lines[i]; if (!curves.length) continue;
@@ -4192,6 +4213,8 @@
         pieces = pieces.filter(pc => {
           const c = find(key(pc.p0)), cm = comps.get(c);
           if (c === mainId) return true;
+          // CAD walls are drawn joined; anything apart from them is furniture
+          if (cadMode) return cm.len >= 0.5 * mainLen;
           // a straight loose line inside the plan is probably a wall that did not join; outside it, a dimension or border
           if (cm.dirs.size === 1 && !cm.dirs.has('d') && cm.hi - cm.lo <= tolPos) return inBox(pc.p0) && inBox(pc.p1);
           return cm.len >= 0.2 * mainLen;
