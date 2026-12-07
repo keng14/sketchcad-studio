@@ -3751,9 +3751,17 @@
         }
         // Real ink thickness (without dilation), sampled along the stroke
         for (const sg of out) {
-          const samples = [];
+          const samples = [], runCounts = [], hb = Math.ceil(sg.band / 2) + 1;
           for (let t = 0.1; t <= 0.9; t += 0.05) {
             const i = Math.round(sg.a + (sg.b - sg.a) * t), j0 = Math.round(sg.pos);
+            // separate ink runs across the stroke: 2 = a wall drawn as two outline lines
+            let nr = 0;
+            for (let j = Math.max(0, j0 - hb); j <= Math.min(nJ - 1, j0 + hb); j++) {
+              if (!at(i, j)) continue;
+              let e = j; while (e < nJ && at(i, e)) e++;
+              nr++; j = e;
+            }
+            runCounts.push(nr);
             let best = 0;
             for (let j = Math.max(0, j0 - r - 2); j <= Math.min(nJ - 1, j0 + r + 2); j++) {
               if (!at(i, j)) continue;
@@ -3763,6 +3771,7 @@
             if (best) samples.push(best);
           }
           sg.thick = medianOf(samples);
+          sg.runs = medianOf(runCounts);
         }
         return out;
       }
@@ -3811,8 +3820,10 @@
         const byLen = [...raw].sort((p, q) => (q.b - q.a) - (p.b - p.a));
         const wallPen = medianOf(byLen.slice(0, Math.max(3, Math.ceil(byLen.length / 3))).map(s => s.thick));
         const thinCut = wallPen >= 3 ? wallPen * 0.6 : 0;
-        const thin = raw.filter(s => s.thick > 0 && s.thick < thinCut);
-        const strokes = raw.filter(s => !(s.thick > 0 && s.thick < thinCut));
+        // a pair of thin outline lines is a wall, not a window or dimension line
+        const isThin = (s) => s.thick > 0 && s.thick < thinCut && !(s.runs >= 2);
+        const thin = raw.filter(isThin);
+        const strokes = raw.filter(s => !isThin(s));
 
         const tolPos = Math.max(2 * sw + 2, 0.012 * maxDim);
         const tiny = Math.max(2 * sw + 2, 6);
@@ -3864,6 +3875,13 @@
         const minWin = Math.max(12, 0.02 * maxDim);
         for (const l of lines) {
           l.pos = Math.round(l.pos * 10) / 10;
+          // drawn as two outline strokes (fused by the stroke finder): treat like a double-line wall
+          if (!l.dbl) {
+            const [s0, s1] = span(l);
+            const pair = strokes.filter(sg => sg.o === l.o && sg.runs >= 2 && Math.abs(sg.pos - l.pos) <= tolPos);
+            if (pair.reduce((a, sg) => a + Math.max(0, Math.min(sg.b, s1) - Math.max(sg.a, s0)), 0) >= 0.5 * (s1 - s0))
+              l.dbl = Math.max(2, medianOf(pair.map(sg => sg.band)) - 2 * r);
+          }
           if (!thinCut) continue;
           const [s0, s1] = span(l), B = Math.round((l.dbl || 0) / 2 + r + 4), p0 = Math.round(l.pos);
           const flags = [];
@@ -3873,9 +3891,14 @@
               const on = j <= p0 + B && (l.o === 'h' ? darkAt(t, j) : darkAt(j, t));
               if (on) cur++; else if (cur) { runs++; maxRun = Math.max(maxRun, cur); cur = 0; }
             }
-            const winLike = l.dbl ? runs >= 3 : (runs >= 2 && maxRun < thinCut * 1.4) || (runs === 1 && maxRun < thinCut);
-            flags.push(winLike ? 1 : 0);
+            // 0 solid, 2 thin / double strokes, 1 three or more strokes
+            flags.push(runs >= 3 ? 1 : !l.dbl && ((runs >= 2 && maxRun < thinCut * 1.4) || (runs === 1 && maxRun < thinCut)) ? 2 : 0);
           }
+          // A window is a stretch that looks different from the rest of the wall: walls drawn as two thin
+          // outline lines (often shaded between) are "2" or "1" along most of their length
+          const cnt = [0, 0, 0]; flags.forEach(f => cnt[f]++);
+          const usual = cnt.indexOf(Math.max(...cnt));
+          for (let i = 0; i < flags.length; i++) flags[i] = flags[i] !== usual && flags[i] !== 0 && (usual === 0 || flags[i] === 1) ? 1 : 0;
           // majority smoothing, then collect long stretches
           const sm = flags.map((_, i) => { let c = 0, n = 0; for (let k = i - 4; k <= i + 4; k++) if (k >= 0 && k < flags.length) { c += flags[k]; n++; } return c * 2 > n ? 1 : 0; });
           l.winGaps = [];
@@ -4064,6 +4087,8 @@
             const op = { line: l, g0, g1, type: 'door', hingeAtStart: true, side: 1, score: 0 };
             const isWinGap = (l.winGaps || []).some(([a, b]) => Math.min(b, g1) - Math.max(a, g0) >= 0.5 * gw);
             if (isWinGap || thinHit || (n && cover / n >= 0.6)) { op.type = 'window'; openings.push(op); continue; }
+            // wider than any door: an open passage or a missed stroke, never a door swing
+            if (gw > 0.1 * maxDim) continue;
             // Door: quarter arc of radius = gap width, or a leaf line, at either jamb on either side
             let best = null;
             for (const hingeAtStart of [true, false]) for (const side of [1, -1]) {
@@ -4126,10 +4151,11 @@
         const comps = new Map();
         for (const pc of pieces) {
           const c = find(key(pc.p0));
-          if (!comps.has(c)) comps.set(c, { len: 0, dirs: new Set() });
+          if (!comps.has(c)) comps.set(c, { len: 0, dirs: new Set(), lo: Infinity, hi: -Infinity });
           const cm = comps.get(c);
           cm.len += Math.hypot(pc.p1.x - pc.p0.x, pc.p1.y - pc.p0.y);
-          cm.dirs.add(pc.line.o === 'd' ? 'd' : pc.line.o + Math.round(pc.line.pos));
+          cm.dirs.add(pc.line.o);
+          if (pc.line.o !== 'd') { cm.lo = Math.min(cm.lo, pc.line.pos); cm.hi = Math.max(cm.hi, pc.line.pos); }
         }
         const mainLen = Math.max(0, ...[...comps.values()].map(c => c.len));
         const mainId = [...comps.keys()].find(k => comps.get(k).len === mainLen);
@@ -4142,9 +4168,24 @@
           const c = find(key(pc.p0)), cm = comps.get(c);
           if (c === mainId) return true;
           // a straight loose line inside the plan is probably a wall that did not join; outside it, a dimension or border
-          if (cm.dirs.size === 1) return inBox(pc.p0) && inBox(pc.p1);
+          if (cm.dirs.size === 1 && !cm.dirs.has('d') && cm.hi - cm.lo <= tolPos) return inBox(pc.p0) && inBox(pc.p1);
           return cm.len >= 0.2 * mainLen;
         });
+        // 9. Rooms are loops: pieces on no loop (spurs) that reach outside the looped part are leftovers of
+        //    dimension and extension lines; spurs inside it are kept (partition stubs)
+        const core = new Set(pieces);
+        for (let more = true; more;) {
+          more = false;
+          const dc = new Map();
+          core.forEach(pc => [pc.p0, pc.p1].forEach(p => dc.set(key(p), (dc.get(key(p)) || 0) + 1)));
+          for (const pc of [...core]) if (dc.get(key(pc.p0)) === 1 || dc.get(key(pc.p1)) === 1) { core.delete(pc); more = true; }
+        }
+        if (core.size) {
+          const cb = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+          core.forEach(pc => [pc.p0, pc.p1].forEach(p => { cb.x0 = Math.min(cb.x0, p.x); cb.y0 = Math.min(cb.y0, p.y); cb.x1 = Math.max(cb.x1, p.x); cb.y1 = Math.max(cb.y1, p.y); }));
+          const m = tolJ * 0.5, inCore = (p) => p.x >= cb.x0 - m && p.x <= cb.x1 + m && p.y >= cb.y0 - m && p.y <= cb.y1 + m;
+          pieces = pieces.filter(pc => core.has(pc) || (inCore(pc.p0) && inCore(pc.p1)));
+        }
 
         return { pieces, openings, dims, lines: [...H, ...V], deskewDeg, canvas: work, w, h, sw, wallPen };
       }
@@ -4242,7 +4283,11 @@
           const chord = Math.hypot(path[0].x - path[path.length - 1].x, path[0].y - path[path.length - 1].y);
           // Walls are one clean stroke: reject scribbles / handwriting (branchy or very wiggly)
           if (path.length < minSize || path.length < 0.7 * sk.length || path.length > 1.8 * chord) continue;
-          out.push({ poly: rdp(path, Math.max(2.5, 0.006 * maxDim)), sk: path.filter((_, k) => k % 3 === 0) });
+          const poly = rdp(path, Math.max(2.5, 0.006 * maxDim));
+          // only straight runs along x / y: short walls the line finder skipped, not a diagonal or a curve
+          const axisOnly = poly.every((p, k) => k === 0 || Math.min(Math.abs(p.x - poly[k - 1].x), Math.abs(p.y - poly[k - 1].y)) <= 0.18 * Math.hypot(p.x - poly[k - 1].x, p.y - poly[k - 1].y));
+          if (axisOnly) continue;
+          out.push({ poly, sk: path.filter((_, k) => k % 3 === 0) });
         }
         return out;
       }
@@ -4342,14 +4387,15 @@
     }
 
     const TEXT_PROMPT = 'This is a hand-drawn architectural floor plan sketch (labels may be Thai or English). ' +
-      'List every piece of handwritten text. kind = "room" for room names, "dimension" for length annotations, otherwise "other". ' +
+      'List every piece of handwritten text. kind = "room" for room names, "dimension" for length annotations, ' +
+      '"room_size" for a size written inside a room such as "3.50M x 4.00M" (give width_mm = first number, depth_mm = second), otherwise "other". ' +
       'For dimensions give value_mm (e.g. "4.50 m" or "4.5" -> 4500, "350 cm" -> 3500, "3500" -> 3500). ' +
       'box_2d = [ymin, xmin, ymax, xmax] of the text, normalized 0-1000 relative to the image. Copy the text exactly as written.';
 
     async function readSketchText(canvas) {
       if (claudeSample) {
         const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
-        const val = await claudeSample.json(TEXT_PROMPT + ' Reply with JSON only: an array of objects {"text","kind","value_mm","box_2d"}.', { images: [blob] });
+        const val = await claudeSample.json(TEXT_PROMPT + ' Reply with JSON only: an array of objects {"text","kind","value_mm","width_mm","depth_mm","box_2d"}.', { images: [blob] });
         return Array.isArray(val) ? val : (Array.isArray(val?.items) ? val.items : []);
       }
       return readSketchTextWithGemini(canvas);
@@ -4438,8 +4484,10 @@
               type: 'OBJECT',
               properties: {
                 text: { type: 'STRING' },
-                kind: { type: 'STRING', enum: ['room', 'dimension', 'other'] },
+                kind: { type: 'STRING', enum: ['room', 'dimension', 'room_size', 'other'] },
                 value_mm: { type: 'NUMBER' },
+                width_mm: { type: 'NUMBER' },
+                depth_mm: { type: 'NUMBER' },
                 box_2d: { type: 'ARRAY', items: { type: 'INTEGER' } }
               },
               required: ['text', 'kind', 'box_2d']
@@ -4493,10 +4541,11 @@
       });
       if (!cands.length) dimItems.forEach((it, idx) => {
         const b = boxPx(it.box_2d), cxp = (b.x0 + b.x1) / 2, cyp = (b.y0 + b.y1) / 2;
-        // Handwritten dimensions are often not rotated, so try lines of both orientations
+        // Text written along a vertical dimension is tall: match it to vertical lines only (and wide text to horizontal)
+        const bw = b.x1 - b.x0, bh = b.y1 - b.y0, only = bh > 1.5 * bw ? 'v' : bw > 1.5 * bh ? 'h' : null;
         let best = null, bd = Infinity, along = 0;
         for (const l of res.lines) {
-          if (!l.cuts) continue;
+          if (!l.cuts || (only && l.o !== only)) continue;
           const al = l.o === 'h' ? cxp : cyp, across = l.o === 'h' ? cyp : cxp;
           const c = [...l.cuts].sort((p, q) => p - q), s0 = c[0], s1 = c[c.length - 1];
           if (al < s0 - 0.05 * planDim || al > s1 + 0.05 * planDim) continue;
@@ -4510,11 +4559,34 @@
         for (let k = 0; k + 1 < c.length; k++) if (t >= c[k] && t <= c[k + 1]) { sub = c[k + 1] - c[k]; break; }
         new Set([sub, full]).forEach(len => { if (len > 2) cands.push({ r: it.value_mm / (len * mmPerPx), idx }); });
       });
-      let bestR = null, support = 0;
-      for (const c of cands) {
-        const ids = new Set(cands.filter(o => Math.abs(o.r / c.r - 1) <= 0.04).map(o => o.idx));
-        if (ids.size > support) { support = ids.size; bestR = c.r; }
-      }
+      // Strongest evidence: "3.50M x 4.00M" written inside a detected room, against that room's width and depth
+      const sizeCands = [];
+      valid.filter(i => i.kind === 'room_size' && i.width_mm > 300 && i.depth_mm > 300 && i.width_mm < 100000 && i.depth_mm < 100000).forEach((it, idx) => {
+        const b = boxPx(it.box_2d), wp = sketchPxToWorld((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, res.w, res.h);
+        const room = state.detectedRooms.find(rm => pointInPolygon(wp.x, wp.y, rm.points));
+        if (!room) return;
+        const xs = room.points.map(p => p.x), ys = room.points.map(p => p.y);
+        const W = Math.max(...xs) - Math.min(...xs), D = Math.max(...ys) - Math.min(...ys);
+        if (W < 1 || D < 1) return;
+        // the writer may give the sizes in either order: keep the pairing whose two ratios agree
+        const opts = [[it.width_mm / W, it.depth_mm / D], [it.width_mm / D, it.depth_mm / W]];
+        const [r1, r2] = opts.sort((p, q) => Math.abs(p[0] / p[1] - 1) - Math.abs(q[0] / q[1] - 1))[0];
+        if (Math.abs(r1 / r2 - 1) <= 0.15) sizeCands.push({ r: r1, idx }, { r: r2, idx });
+      });
+      const vote = (cs, tol) => {
+        let best = null, sup = 0;
+        for (const c of cs) {
+          const near = cs.filter(o => Math.abs(o.r / c.r - 1) <= tol), ids = new Set(near.map(o => o.idx));
+          if (ids.size > sup || (ids.size === sup && near.length > best.length)) { sup = ids.size; best = near; }
+        }
+        if (!best) return { bestR: null, support: 0 };
+        const rs = best.map(o => o.r).sort((p, q) => p - q);
+        return { bestR: rs[rs.length >> 1], support: sup };
+      };
+      // one room size is already two numbers that agree with each other, so it is enough on its own
+      let { bestR, support } = vote(sizeCands, 0.1);
+      if (support < 1) ({ bestR, support } = vote(cands, 0.04));
+      else { cands.length = 0; support = Math.max(2, support); }
       // a guess from wall proximity needs two numbers that agree; a number on a dimension line is enough alone
       if (bestR && state.nodes.length && (support >= 2 || cands.some(c => c.dim))) {
         if (Math.abs(bestR - 1) > 0.005) scalePlan(bestR, { x: state.nodes[0].x, y: state.nodes[0].y });
