@@ -3852,7 +3852,7 @@
             const [a0, a1] = span(A), [b0, b1] = span(B);
             const ov = Math.min(a1, b1) - Math.max(a0, b0);
             // both faces of a wall run together; a short parallel stroke near a wall is furniture or a window sill
-            if (ov < 0.6 * Math.min(a1 - a0, b1 - b0) || ov < 0.5 * Math.max(a1 - a0, b1 - b0)) continue;
+            if (ov < 0.6 * Math.min(a1 - a0, b1 - b0) || Math.min(a1 - a0, b1 - b0) < 0.35 * Math.max(a1 - a0, b1 - b0)) continue;
             lines[i] = { o: A.o, pos: (A.pos + B.pos) / 2, ints: unionIntervals([...A.ints, ...B.ints], tiny), dbl: dp };
             lines.splice(j, 1); changed = true; break outer;
           }
@@ -4011,7 +4011,14 @@
           }
           return tickCache.get(k);
         };
-        const dimPieces = new Set(pieces.filter(pc => isTick(pc.p0, pc.line.o) || isTick(pc.p1, pc.line.o)));
+        // A dimension line has ticks at two or more points; one tick-like mark on a wall (smudge, hatching) is ignored
+        const dims = [];
+        for (const l of [...H, ...V]) {
+          const ts = [...new Set(pieces.filter(pc => pc.line === l).flatMap(pc => [pc.p0, pc.p1]).filter(p => isTick(p, l.o)).map(p => l.o === 'h' ? p.x : p.y))].sort((a, b) => a - b);
+          if (ts.length >= 2) { l.ticks = ts; dims.push({ o: l.o, pos: l.pos, ticks: ts }); }
+        }
+        const onTick = (pc, p) => pc.line.ticks && pc.line.ticks.includes(pc.line.o === 'h' ? p.x : p.y);
+        const dimPieces = new Set(pieces.filter(pc => onTick(pc, pc.p0) || onTick(pc, pc.p1)));
         // extension lines: pieces left hanging from a removed dimension point
         const dimNodes = new Set([...dimPieces].flatMap(pc => [key(pc.p0), key(pc.p1)]));
         for (let more = dimPieces.size > 0; more;) {
@@ -4125,9 +4132,21 @@
           cm.dirs.add(pc.line.o === 'd' ? 'd' : pc.line.o + Math.round(pc.line.pos));
         }
         const mainLen = Math.max(0, ...[...comps.values()].map(c => c.len));
-        pieces = pieces.filter(pc => { const cm = comps.get(find(key(pc.p0))); return cm.dirs.size > 1 && cm.len >= 0.2 * mainLen; });
+        const mainId = [...comps.keys()].find(k => comps.get(k).len === mainLen);
+        const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+        pieces.filter(pc => find(key(pc.p0)) === mainId).forEach(pc => [pc.p0, pc.p1].forEach(p => {
+          box.x0 = Math.min(box.x0, p.x); box.y0 = Math.min(box.y0, p.y); box.x1 = Math.max(box.x1, p.x); box.y1 = Math.max(box.y1, p.y);
+        }));
+        const inBox = (p) => p.x > box.x0 - tolJ && p.x < box.x1 + tolJ && p.y > box.y0 - tolJ && p.y < box.y1 + tolJ;
+        pieces = pieces.filter(pc => {
+          const c = find(key(pc.p0)), cm = comps.get(c);
+          if (c === mainId) return true;
+          // a straight loose line inside the plan is probably a wall that did not join; outside it, a dimension or border
+          if (cm.dirs.size === 1) return inBox(pc.p0) && inBox(pc.p1);
+          return cm.len >= 0.2 * mainLen;
+        });
 
-        return { pieces, openings, lines: [...H, ...V], deskewDeg, canvas: work, w, h, sw, wallPen };
+        return { pieces, openings, dims, lines: [...H, ...V], deskewDeg, canvas: work, w, h, sw, wallPen };
       }
 
       // Zhang-Suen thinning of a 0/1 crop (in place)
@@ -4459,7 +4478,20 @@
       res.pieces.forEach(pc => [pc.p0, pc.p1].forEach(p => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }));
       const planDim = Math.max(maxX - minX, maxY - minY, 1);
       const cands = [];
-      valid.filter(i => i.kind === 'dimension' && typeof i.value_mm === 'number' && i.value_mm >= 100 && i.value_mm <= 200000).forEach((it, idx) => {
+      const dimItems = valid.filter(i => i.kind === 'dimension' && typeof i.value_mm === 'number' && i.value_mm >= 100 && i.value_mm <= 200000);
+      // Best evidence: the number sits on a dimension line, between two of its ticks
+      dimItems.forEach((it, idx) => {
+        const b = boxPx(it.box_2d), cxp = (b.x0 + b.x1) / 2, cyp = (b.y0 + b.y1) / 2;
+        let best = null, bd = Infinity;
+        for (const d of res.dims || []) {
+          const al = d.o === 'h' ? cxp : cyp, across = Math.abs((d.o === 'h' ? cyp : cxp) - d.pos);
+          const k = d.ticks.findIndex((t, i) => i + 1 < d.ticks.length && al >= t && al <= d.ticks[i + 1]);
+          if (k < 0 || across > 0.08 * planDim || across >= bd) continue;
+          bd = across; best = d.ticks[k + 1] - d.ticks[k];
+        }
+        if (best > 2) cands.push({ r: it.value_mm / (best * mmPerPx), idx, dim: true });
+      });
+      if (!cands.length) dimItems.forEach((it, idx) => {
         const b = boxPx(it.box_2d), cxp = (b.x0 + b.x1) / 2, cyp = (b.y0 + b.y1) / 2;
         // Handwritten dimensions are often not rotated, so try lines of both orientations
         let best = null, bd = Infinity, along = 0;
@@ -4483,7 +4515,8 @@
         const ids = new Set(cands.filter(o => Math.abs(o.r / c.r - 1) <= 0.04).map(o => o.idx));
         if (ids.size > support) { support = ids.size; bestR = c.r; }
       }
-      if (bestR && state.nodes.length) {
+      // a guess from wall proximity needs two numbers that agree; a number on a dimension line is enough alone
+      if (bestR && state.nodes.length && (support >= 2 || cands.some(c => c.dim))) {
         if (Math.abs(bestR - 1) > 0.005) scalePlan(bestR, { x: state.nodes[0].x, y: state.nodes[0].y });
         return { scaled: true, support, rooms, factor: bestR };
       }
